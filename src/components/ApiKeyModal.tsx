@@ -109,7 +109,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
           <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-slate-700">
-                📱 傳到小孩平板免打字書籤（點開自動存入並抹除網址）
+                🔑 含金鑰連結（勿公開）
               </span>
               <button
                 type="button"
