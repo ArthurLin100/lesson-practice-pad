@@ -71,7 +71,14 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
           Gemini API Key（可由 Google AI Studio 免費申請）
         </label>
         <input
-          type="password"
+          type="search"
+          name="gemini_token_local"
+          autoComplete="off"
+          spellCheck={false}
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-form-type="other"
+          style={{ WebkitTextSecurity: 'disc' } as React.CSSProperties}
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
           placeholder="貼上從 Google AI Studio 複製的 API Key"

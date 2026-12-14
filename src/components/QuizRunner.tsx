@@ -205,6 +205,11 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
                   <span className="quiz-text text-sm font-semibold text-slate-600">答案：</span>
                   <input
                     type="text"
+                    name={`quiz_fill_${q.id}`}
+                    autoComplete="off"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-form-type="other"
                     inputMode="decimal"
                     disabled={graded}
                     value={userAns}

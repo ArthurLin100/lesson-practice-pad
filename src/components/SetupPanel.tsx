@@ -274,12 +274,17 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
               </div>
             </div>
 
-            <input
-              type="text"
+            <textarea
+              rows={2}
+              name="quiz_custom_note"
+              autoComplete="off"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
               value={customNote}
               onChange={(e) => onChangeNote(e.target.value)}
               placeholder="選填 AI 出題補充備註：例如「這次月考老師強調公因數分裝應用題，數字不要太大」"
-              className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+              className="mt-3 w-full resize-y rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
             />
           </>
         )}
