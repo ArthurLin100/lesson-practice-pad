@@ -1,0 +1,191 @@
+{
+  "academicYear": "115",
+  "publisher": "南一",
+  "grade": 5,
+  "semester": 1,
+  "subject": "math",
+  "subjectLabel": "數學",
+  "unitPrefix": "單元",
+  "gradeConstraints": [
+    "學生為國小五年級上學期，尚未學過分數乘除法（五下才教）、圓面積與圓周率（六上才教）、負數或一元一次方程式",
+    "面積計算限於平行四邊形、三角形、梯形與其複合圖形；立體形體限於正方體與長方體表面積"
+  ],
+  "units": [
+    {
+      "unitNumber": 1,
+      "title": "折線圖",
+      "weeks": [1, 2],
+      "subtopics": ["1-1 認識複雜長條圖與折線圖", "1-2 繪製折線圖與省略符號"],
+      "objectives": ["能報讀複雜長條圖與折線圖的趨勢變化", "理解波浪省略符號的用途"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "word",
+          "question": "繪製「某病人體溫變化（介於 36°C～40°C）」的折線圖時，為了讓變化更明顯，常在縱軸 0 到 35 之間畫上波浪符號，這個符號代表什麼意思？",
+          "options": ["省略 0 到 35 之間沒有用到的刻度", "代表體溫計壞掉了", "代表數值無限大", "代表那段時間沒有測量"],
+          "answer": "省略 0 到 35 之間沒有用到的刻度",
+          "explanation": "波浪線叫做「省略符號」，用來省略沒有資料的區段，讓細微的升降變化看得更清楚。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 2,
+      "title": "因數和倍數",
+      "weeks": [3, 4],
+      "subtopics": ["2-1 整除與因數", "2-2 公因數和最大公因數", "2-3 倍數、公倍數和最小公倍數", "2-4 判別 2、5、10 的倍數"],
+      "objectives": ["理解整除、因數與倍數關係", "求兩數最大公因數與最小公倍數並解決分裝、排圖形問題"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "calc",
+          "question": "每一個大於 1 的整數，都一定擁有的「最小因數」是哪一個數？",
+          "options": ["1", "0", "2", "它自己"],
+          "answer": "1",
+          "explanation": "任何整數都能被 1 整除，所以每個整數最小的因數都是 1，最大的因數則是它自己。"
+        },
+        {
+          "type": "single_choice",
+          "mathCategory": "calc",
+          "question": "如果一個四位數「357□」同時是 2 的倍數，也是 5 的倍數，那麼個位數 □ 一定是多少？",
+          "options": ["0", "2", "5", "8"],
+          "answer": "0",
+          "explanation": "同時是 2 和 5 的倍數（也就是 10 的倍數），個位數字必定是 0。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 3,
+      "title": "多邊形",
+      "weeks": [5, 6],
+      "subtopics": ["3-1 多邊形與正多邊形", "3-2 三角形邊長的性質", "3-3 多邊形內角和與應用"],
+      "objectives": ["理解正多邊形必須等邊又等角", "應用三角形兩邊和大於第三邊及多邊形內角和"],
+      "staticQuestions": [
+        {
+          "type": "true_false",
+          "mathCategory": "word",
+          "question": "「菱形」的四條邊都一樣長，所以所有的菱形都一定是「正四邊形（正方形）」。",
+          "answer": "❌ 錯誤",
+          "explanation": "正多邊形必須同時符合「每條邊一樣長」而且「每個角一樣大」！菱形四邊等長但四個角不一定都是 90 度，所以不一定是正四邊形。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 4,
+      "title": "擴分、約分和通分",
+      "weeks": [7, 8],
+      "subtopics": ["4-1 擴分", "4-2 約分", "4-3 通分與異分母分數比大小"],
+      "objectives": ["運用擴分與約分找等值分數", "透過通分比較異分母分數大小"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "calc",
+          "question": "比較分數「5/7」和「5/9」的大小，下列哪一個判斷正確？",
+          "options": ["5/7 ＞ 5/9", "5/7 ＜ 5/9", "5/7 ＝ 5/9", "無法比較"],
+          "answer": "5/7 ＞ 5/9",
+          "explanation": "分子相同時，分母越小代表平分的份數越少、每一份越大，因此 5/7 ＞ 5/9。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 5,
+      "title": "線對稱圖形",
+      "weeks": [9, 10],
+      "subtopics": ["5-1 認識線對稱圖形和對稱軸", "5-2 對稱點、對稱邊和對稱角", "5-3 繪製線對稱圖形"],
+      "objectives": ["辨識線對稱圖形與對稱軸數量", "理解對稱點連線與對稱軸垂直且平分"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "word",
+          "question": "一般的「平行四邊形」（鄰邊不等長、角度非直角）有幾條對稱軸？",
+          "options": ["0 條", "1 條", "2 條", "4 條"],
+          "answer": "0 條",
+          "explanation": "這是月考最常考的陷阱！一般平行四邊形不管怎麼對摺都不會完全重合，所以是「0 條」對稱軸。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 6,
+      "title": "異分母分數的加減",
+      "weeks": [11, 12],
+      "subtopics": ["6-1 異分母分數的加法", "6-2 異分母分數的減法", "6-3 分數加減應用"],
+      "objectives": ["熟練通分做異分母分數與帶分數的加減計算"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "calc",
+          "question": "計算「3/4 － 1/6」時，通分的最小公分母應該選哪一個數最簡便？",
+          "options": ["12", "24", "10", "6"],
+          "answer": "12",
+          "explanation": "4 和 6 的最小公倍數是 12，用 12 當公分母數字最小最好算。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 7,
+      "title": "整數四則計算",
+      "weeks": [13, 14],
+      "subtopics": ["7-1 連除與多步驟四則規則", "7-2 分配律與結合律簡化計算", "7-3 平均問題"],
+      "objectives": ["熟練括號與先乘除後加減規則", "運用分配律簡化算式"],
+      "staticQuestions": [
+        {
+          "type": "true_false",
+          "mathCategory": "calc",
+          "question": "算式「240 ÷ 12 ÷ 2」和「240 ÷ (12 × 2)」算出來的結果相等。",
+          "answer": "⭕ 正確",
+          "explanation": "連除兩數等於除以這兩數的乘積：240 ÷ 12 ÷ 2 ＝ 20 ÷ 2 ＝ 10；240 ÷ 24 ＝ 10。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 8,
+      "title": "平行四邊形、三角形和梯形的面積",
+      "weeks": [15, 16, 17],
+      "subtopics": ["8-1 平行四邊形面積", "8-2 三角形面積", "8-3 梯形面積", "8-4 複合圖形面積"],
+      "objectives": ["理解面積公式推導，知道等底等高面積相等，並計算複合圖形面積"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "word",
+          "question": "有甲、乙兩個形狀不同的三角形，但它們的「底一樣長、高也一樣長」，請問哪一個面積比較大？",
+          "options": ["一樣大", "甲比較大", "乙比較大", "看起來比較寬的那個大"],
+          "answer": "一樣大",
+          "explanation": "三角形面積＝底×高÷2，只要「等底等高」，不論頂點怎麼歪斜，面積都一樣大！"
+        }
+      ]
+    },
+    {
+      "unitNumber": 9,
+      "title": "時間的乘除",
+      "weeks": [18, 19],
+      "subtopics": ["9-1 時間的乘法", "9-2 時間的除法", "9-3 時間乘除生活應用"],
+      "objectives": ["解決日、時、分、秒六十進位與二十四進位的乘除應用問題"],
+      "staticQuestions": [
+        {
+          "type": "fill_in",
+          "mathCategory": "calc",
+          "question": "把「2 日 6 小時」全部換算成小時，一共是幾小時？",
+          "answer": "54",
+          "unitSuffix": "小時",
+          "explanation": "1 日有 24 小時，24 × 2 ＋ 6 ＝ 48 ＋ 6 ＝ 54 小時。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 10,
+      "title": "正方體和長方體",
+      "weeks": [20, 21],
+      "subtopics": ["10-1 正方體與長方體的構成要素與展開圖", "10-2 面與面的垂直和平行", "10-3 表面積計算"],
+      "objectives": ["理解正方體與長方體的邊面垂直平行關係並熟練表面積計算"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "word",
+          "question": "在長方體中，任意選一個面當基準，和這個面「互相垂直」的相鄰面一共有幾個？",
+          "options": ["4 個", "1 個", "2 個", "5 個"],
+          "answer": "4 個",
+          "explanation": "長方體的每一個面，都有 1 個相對的面跟它平行，以及周圍 4 個相鄰的面跟它互相垂直。"
+        }
+      ]
+    }
+  ]
+}

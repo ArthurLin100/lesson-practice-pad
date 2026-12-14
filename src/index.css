@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* 注音模式專用樣式（字型檔由前端懶載入 FontFace API 動態注入，平時 0 流量負擔） */
+.zhuyin-mode .quiz-text {
+  font-family: "BpmfIansui", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  line-height: 2.15;
+  letter-spacing: 0.06em;
+}
+
+.zhuyin-mode .quiz-stem {
+  font-size: 1.4rem;
+}
+
+.zhuyin-mode .quiz-option {
+  font-size: 1.2rem;
+}

@@ -1,0 +1,186 @@
+{
+  "academicYear": "115",
+  "publisher": "南一",
+  "grade": 1,
+  "semester": 1,
+  "subject": "math",
+  "subjectLabel": "數學",
+  "unitPrefix": "單元",
+  "gradeConstraints": [
+    "學生為國小一年級上學期，數的範圍僅到 30 以內，加減法僅限 10 以內不進位與不退位",
+    "嚴禁出現二位數加減、乘法、除法或未知數符號，語句必須簡短生活化"
+  ],
+  "units": [
+    {
+      "unitNumber": 1,
+      "title": "數到 10",
+      "weeks": [1, 2],
+      "subtopics": ["1-1 認識 1～5", "1-2 認識 6～10", "1-3 認識 0", "1-4 表示數量"],
+      "objectives": ["能唱數並點數 1 到 10 的數量", "認識 0 代表「沒有」的意義"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "word",
+          "question": "盤子裡的餅乾全部吃光光，一塊也沒有剩下，可以用哪一個數字表示？",
+          "options": ["0", "1", "5", "10"],
+          "answer": "0",
+          "explanation": "一個也沒有的時候，用數字「0」來表示。"
+        },
+        {
+          "type": "fill_in",
+          "mathCategory": "calc",
+          "question": "一雙手共有幾根手指頭？（請填數字）",
+          "answer": "10",
+          "unitSuffix": "根",
+          "explanation": "左手 5 根、右手 5 根，合起來共有 10 根手指頭。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 2,
+      "title": "比長短",
+      "weeks": [3, 4],
+      "subtopics": ["2-1 比長短", "2-2 比高矮與比厚薄", "2-3 直線和曲線的比較"],
+      "objectives": ["能對齊一端進行長短、高矮、厚薄的直接比較", "知道兩點之間直線最短"],
+      "staticQuestions": [
+        {
+          "type": "true_false",
+          "mathCategory": "word",
+          "question": "比較兩枝鉛筆誰比較長時，先把其中一端對齊再比，才不會比錯。",
+          "answer": "⭕ 正確",
+          "explanation": "把起點一端對齊後，看另一端誰凸出來，就能準確比出長短。"
+        },
+        {
+          "type": "single_choice",
+          "mathCategory": "word",
+          "question": "從教室門口走到座位，走「直直的路」和走「彎彎曲曲的路」，哪一條比較短？",
+          "options": ["直直的路比較短", "彎彎曲曲的路比較短", "兩條一樣長", "無法比較"],
+          "answer": "直直的路比較短",
+          "explanation": "同樣的起點和終點，直線距離最短，彎彎曲曲的路會比較長。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 3,
+      "title": "分與合",
+      "weeks": [5, 6],
+      "subtopics": ["3-1 5 以內的分與合", "3-2 10 以內的分與合", "3-3 10 的分與合"],
+      "objectives": ["熟練 10 以內各數的分解與合成", "熟記湊成 10 的數字配對"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "calc",
+          "question": "下面哪一組數字合起來「不是」10？",
+          "options": ["3 和 7", "4 和 6", "2 和 9", "5 和 5"],
+          "answer": "2 和 9",
+          "explanation": "2 和 8 合起來才是 10；2 和 9 合起來是 11。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 4,
+      "title": "順序和多少",
+      "weeks": [7, 8],
+      "subtopics": ["4-1 認識第幾個", "4-2 第幾個和幾個", "4-3 比多少"],
+      "objectives": ["區分序數（第幾個）與基數（共幾個）的意義", "比較 10 以內兩數的大小"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "word",
+          "question": "賽跑時小安跑在「第 1 名」，代表這個人數是幾個人？",
+          "options": ["1 個人", "2 個人", "5 個人", "10 個人"],
+          "answer": "1 個人",
+          "explanation": "「第 1 名」只指小安那 1 個人喔！"
+        }
+      ]
+    },
+    {
+      "unitNumber": 5,
+      "title": "數到 30",
+      "weeks": [9, 11],
+      "subtopics": ["5-1 11～20 的數", "5-2 21～30 的數", "5-3 2 個一數", "5-4 30 以內的序數與比大小"],
+      "objectives": ["認識 11 到 30 的數詞序列與數量", "能做 2 個一數及比較 30 以內數的大小"],
+      "staticQuestions": [
+        {
+          "type": "fill_in",
+          "mathCategory": "calc",
+          "question": "兩個一數：2 → 4 → 6 → （　　） → 10，括號裡要填多少？",
+          "answer": "8",
+          "explanation": "每次多 2，6 再多 2 就是 8。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 6,
+      "title": "加一加",
+      "weeks": [12, 13],
+      "subtopics": ["6-1 10 以內的加法算式", "6-2 0 的加法", "6-3 交換位置加加看（4＋5 和 5＋4）"],
+      "objectives": ["認識加號（＋）與等號（＝）", "熟練和為 10 以內的加法心算與 0 的加法"],
+      "staticQuestions": [
+        {
+          "type": "fill_in",
+          "mathCategory": "calc",
+          "question": "算算看： 0 ＋ 7 ＝ （　　）",
+          "answer": "7",
+          "explanation": "0 加任何數，還是原本那個數，所以 0 ＋ 7 ＝ 7。"
+        },
+        {
+          "type": "true_false",
+          "mathCategory": "calc",
+          "question": "算式「3 ＋ 6」和「6 ＋ 3」算出來的答案一樣大。",
+          "answer": "⭕ 正確",
+          "explanation": "3 ＋ 6 ＝ 9，6 ＋ 3 也是 9，兩個數相加交換位置答案不變。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 7,
+      "title": "認識形狀",
+      "weeks": [14, 15],
+      "subtopics": ["7-1 簡單平面圖形分類", "7-2 認識長方形、正方形、三角形和圓形", "7-3 圖形拼貼"],
+      "objectives": ["依外框形狀辨認正方形、長方形、三角形與圓形"],
+      "staticQuestions": [
+        {
+          "type": "single_choice",
+          "mathCategory": "word",
+          "question": "把一個圓形硬幣放在紙上描出外框，描出來的會是什麼圖形？",
+          "options": ["圓形", "正方形", "三角形", "長方形"],
+          "answer": "圓形",
+          "explanation": "硬幣平平的面是圓圓的，描出來是圓形。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 8,
+      "title": "減一減與加減應用",
+      "weeks": [16, 18],
+      "subtopics": ["8-1 10 以內的減法算式", "8-2 0 的減法", "8-3 比多比少與加減應用"],
+      "objectives": ["認識減號（－）並熟練 10 以內減法", "解決拿走型與比較型生活問題"],
+      "staticQuestions": [
+        {
+          "type": "fill_in",
+          "mathCategory": "calc",
+          "question": "算算看： 8 － 8 ＝ （　　）",
+          "answer": "0",
+          "explanation": "8 個全部拿走 8 個，一個也不剩，所以答案是 0。"
+        }
+      ]
+    },
+    {
+      "unitNumber": 9,
+      "title": "讀鐘錶",
+      "weeks": [19, 20],
+      "subtopics": ["9-1 事件的先後順序", "9-2 認識整點", "9-3 認識半點"],
+      "objectives": ["報讀鐘面上的「幾點鐘」與「幾點半」", "分辨上午、中午、下午與晚上"],
+      "staticQuestions": [
+        {
+          "type": "true_false",
+          "mathCategory": "word",
+          "question": "時鐘上比較長的那根針叫做「長針（分針）」，比較短的叫做「短針（時針）」。",
+          "answer": "⭕ 正確",
+          "explanation": "看時鐘時，短針看幾點，長針指 12 是整點、指 6 是半點。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { CurriculumDocument, CurriculumManifest } from '../types/quiz';
+import { getUnitExpandedStaticPool } from './knowledgeExpander';
+import { generateParametricMathQuestions } from './mathGenerator';
+import { isAnswerCorrect } from '../components/QuizRunner';
+
+const PUBLIC_CURRICULA = path.resolve(__dirname, '../../public/curricula');
+
+describe('Curriculum JSONs & Zero-Token Generators', () => {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(PUBLIC_CURRICULA, 'manifest.json'), 'utf-8')
+  ) as CurriculumManifest;
+
+  it('loads all available curricula in manifest and expands valid built-in questions', () => {
+    let totalStaticExpanded = 0;
+
+    for (const gradeEntry of manifest.grades.filter((g) => g.available)) {
+      for (const subEntry of gradeEntry.subjects) {
+        for (const sem of [1, 2] as const) {
+          const rel = subEntry.semesters[sem];
+          expect(rel).toBeTruthy();
+          const fullPath = path.join(PUBLIC_CURRICULA, rel!);
+          const doc = JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as CurriculumDocument;
+
+          expect(doc.units.length).toBeGreaterThan(0);
+
+          for (const unit of doc.units) {
+            const expanded = getUnitExpandedStaticPool(doc, unit);
+            expect(expanded.length).toBeGreaterThan(0);
+            totalStaticExpanded += expanded.length;
+
+            for (const q of expanded) {
+              expect(q.question.length).toBeGreaterThan(3);
+              expect(q.explanation.length).toBeGreaterThan(3);
+              if (q.type === 'single_choice' || q.type === 'true_false') {
+                expect(q.options).toBeDefined();
+                expect(q.options!).toContain(q.answer);
+                // 確保單選題選項沒有重複字串
+                expect(new Set(q.options!).size).toBe(q.options!.length);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 確保靜態與知識表展開題庫總量破千題規模
+    expect(totalStaticExpanded).toBeGreaterThan(1400);
+  });
+
+  it('generates pure calculation questions only when mathStyle is calc_only', () => {
+    for (const file of ['g1-s1-math.json', 'g1-s2-math.json', 'g5-s1-math.json', 'g5-s2-math.json']) {
+      const doc = JSON.parse(
+        fs.readFileSync(path.join(PUBLIC_CURRICULA, '115/nani', file), 'utf-8')
+      ) as CurriculumDocument;
+
+      const calcQs = generateParametricMathQuestions(doc, doc.units, 30, 'calc_only');
+      expect(calcQs.length).toBe(30);
+      for (const q of calcQs) {
+        expect(q.mathCategory).toBe('calc');
+        if (q.options) {
+          expect(q.options).toContain(q.answer);
+          expect(new Set(q.options).size).toBe(q.options.length);
+        }
+      }
+
+      const wordQs = generateParametricMathQuestions(doc, doc.units, 20, 'word_only');
+      expect(wordQs.length).toBe(20);
+      for (const q of wordQs) {
+        expect(q.mathCategory).toBe('word');
+        if (q.options) {
+          expect(q.options).toContain(q.answer);
+        }
+      }
+    }
+  });
+
+  it('normalizes full-width digits and whitespace during local answer grading', () => {
+    const sampleQ = {
+      id: 't1',
+      grade: 5,
+      semester: 1 as const,
+      subject: 'math' as const,
+      subjectLabel: '數學',
+      unitNumber: 4,
+      unitTitle: '擴分、約分和通分',
+      type: 'fill_in' as const,
+      question: '約分 36/60',
+      answer: '3/5',
+      explanation: '除以 12',
+      source: 'builtin_formula' as const,
+    };
+
+    expect(isAnswerCorrect(sampleQ, ' ３／５ ')).toBe(true);
+    expect(isAnswerCorrect(sampleQ, '3/5')).toBe(true);
+    expect(isAnswerCorrect(sampleQ, '6/10')).toBe(false);
+  });
+});
