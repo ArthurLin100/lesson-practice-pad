@@ -74,7 +74,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
           type="password"
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
-          placeholder="貼上 AIzaSy... 開頭的金鑰"
+          placeholder="貼上從 Google AI Studio 複製的 API Key"
           className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
         />
 
@@ -84,8 +84,18 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
           onChange={(e) => setModel(e.target.value as GeminiSettings['model'])}
           className="mb-4 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
         >
-          <option value="gemini-2.5-flash">gemini-2.5-flash（推薦：速度快、免費額度高、省 Token）</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro（適合五年級高難度複合應用題）</option>
+          <option value="gemini-3.5-flash-lite">
+            gemini-3.5-flash-lite（預設推薦：速度最快、免費額度最高、最省 Token）
+          </option>
+          <option value="gemini-3.8-flash">
+            gemini-3.8-flash（均衡穩定：適合一般各科綜合命題）
+          </option>
+          <option value="gemini-4-hydrogen">
+            gemini-4-hydrogen（Gemini 4 輕快版：推理力更強）
+          </option>
+          <option value="gemini-4-neon">
+            gemini-4-neon（Gemini 4 進階版：適合五年級高難度素養應用題）
+          </option>
         </select>
 
         {shareUrl && (

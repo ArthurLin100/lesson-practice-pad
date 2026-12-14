@@ -113,7 +113,13 @@ export interface WrongQuestionRecord {
   lastWrongAt: string;
 }
 
+export type GeminiModelId =
+  | 'gemini-3.5-flash-lite'
+  | 'gemini-3.8-flash'
+  | 'gemini-4-hydrogen'
+  | 'gemini-4-neon';
+
 export interface GeminiSettings {
   apiKey: string;
-  model: 'gemini-2.5-flash' | 'gemini-2.5-pro';
+  model: GeminiModelId;
 }

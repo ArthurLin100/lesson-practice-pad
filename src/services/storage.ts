@@ -19,20 +19,30 @@ export interface UiPreferences {
   subject: SubjectId;
 }
 
+const VALID_MODELS = new Set([
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-4-hydrogen',
+  'gemini-4-neon',
+]);
+
 export function loadGeminiSettings(): GeminiSettings {
   try {
     const raw = localStorage.getItem(KEYS.SETTINGS);
     if (raw) {
       const parsed = JSON.parse(raw);
+      const model = VALID_MODELS.has(parsed.model)
+        ? (parsed.model as GeminiSettings['model'])
+        : 'gemini-3.5-flash-lite';
       return {
         apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
-        model: parsed.model === 'gemini-2.5-pro' ? 'gemini-2.5-pro' : 'gemini-2.5-flash',
+        model,
       };
     }
   } catch {
     // ignore corrupted storage
   }
-  return { apiKey: '', model: 'gemini-2.5-flash' };
+  return { apiKey: '', model: 'gemini-3.5-flash-lite' };
 }
 
 export function saveGeminiSettings(settings: GeminiSettings): void {

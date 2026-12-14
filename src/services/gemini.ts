@@ -149,18 +149,19 @@ ${curriculum.gradeConstraints.map((c) => `- ${c}`).join('\n')}
     },
   };
 
-  // 自然/社會/生活觀念題關閉 Gemini 2.5 Flash 隱藏思考額度，加速回應並省 Output Token
-  if (!isMath && settings.model === 'gemini-2.5-flash') {
-    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  // 自然/社會/生活觀念題將 Gemini 3.8 / 4 的思考層級降為 low（3.5-flash-lite 預設即為 minimal），加速回應並省 Output Token
+  if (!isMath && settings.model !== 'gemini-3.5-flash-lite') {
+    generationConfig.thinkingConfig = { thinkingLevel: 'low' };
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${settings.model}:generateContent?key=${encodeURIComponent(
-    apiKey
-  )}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${settings.model}:generateContent`;
 
   const res = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey,
+    },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig,
@@ -169,11 +170,14 @@ ${curriculum.gradeConstraints.map((c) => `- ${c}`).join('\n')}
 
   if (!res.ok) {
     const errBody = await res.text().catch(() => '');
-    throw new Error(`Gemini API 呼叫失敗 (${res.status})：${errBody.slice(0, 180) || '請檢查 API Key 是否正確'}`);
+    throw new Error(`Gemini API 呼叫失敗 (${res.status})：${errBody.slice(0, 220) || '請檢查 API Key 是否正確'}`);
   }
 
   const data = await res.json();
-  const rawText: string | undefined = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  const parts: Array<{ text?: string; thought?: boolean }> =
+    data?.candidates?.[0]?.content?.parts || [];
+  const answerPart = parts.find((p) => !p.thought && typeof p.text === 'string') || parts[0];
+  const rawText: string | undefined = answerPart?.text;
   if (!rawText) {
     throw new Error('Gemini 未回傳有效題目內容，請稍後再試。');
   }
