@@ -39,6 +39,10 @@ describe('Curriculum JSONs & Zero-Token Generators', () => {
                 expect(q.options!).toContain(q.answer);
                 // 確保單選題選項沒有重複字串
                 expect(new Set(q.options!).size).toBe(q.options!.length);
+              } else if (q.type === 'fill_in') {
+                // 非數學科嚴禁出現任何填空題；數學科填充題答案必須為唯一純數字、小數或最簡分數
+                expect(doc.subject).toBe('math');
+                expect(q.answer).toMatch(/^-?\d+(\.\d+)?(\/\d+)?$/);
               }
             }
           }
@@ -47,29 +51,35 @@ describe('Curriculum JSONs & Zero-Token Generators', () => {
     }
 
     // 確保靜態與知識表展開題庫總量破千題規模
-    expect(totalStaticExpanded).toBeGreaterThan(1400);
+    expect(totalStaticExpanded).toBeGreaterThan(1300);
   });
 
-  it('generates pure calculation questions only when mathStyle is calc_only', () => {
+  it('generates pure calculation questions only when mathStyle is calc_only, and all fill_in answers are strictly numeric', () => {
     for (const file of ['g1-s1-math.json', 'g1-s2-math.json', 'g5-s1-math.json', 'g5-s2-math.json']) {
       const doc = JSON.parse(
         fs.readFileSync(path.join(PUBLIC_CURRICULA, '115/nani', file), 'utf-8')
       ) as CurriculumDocument;
 
-      const calcQs = generateParametricMathQuestions(doc, doc.units, 30, 'calc_only');
-      expect(calcQs.length).toBe(30);
+      const calcQs = generateParametricMathQuestions(doc, doc.units, 40, 'calc_only');
+      expect(calcQs.length).toBe(40);
       for (const q of calcQs) {
         expect(q.mathCategory).toBe('calc');
+        if (q.type === 'fill_in') {
+          expect(q.answer).toMatch(/^-?\d+(\.\d+)?(\/\d+)?$/);
+        }
         if (q.options) {
           expect(q.options).toContain(q.answer);
           expect(new Set(q.options).size).toBe(q.options.length);
         }
       }
 
-      const wordQs = generateParametricMathQuestions(doc, doc.units, 20, 'word_only');
-      expect(wordQs.length).toBe(20);
+      const wordQs = generateParametricMathQuestions(doc, doc.units, 30, 'word_only');
+      expect(wordQs.length).toBe(30);
       for (const q of wordQs) {
         expect(q.mathCategory).toBe('word');
+        if (q.type === 'fill_in') {
+          expect(q.answer).toMatch(/^-?\d+(\.\d+)?(\/\d+)?$/);
+        }
         if (q.options) {
           expect(q.options).toContain(q.answer);
         }

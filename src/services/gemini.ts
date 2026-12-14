@@ -89,6 +89,15 @@ export async function generateQuizWithGemini(params: GenerateAiQuizParams): Prom
 
   const noteContext = customNote.trim() ? `\n【家長補充叮嚀】${customNote.trim()}` : '';
 
+  const questionTypeRule = isMath
+    ? `2. 題型可包含：
+   - "single_choice"（單選題）：options 必須剛好 4 個選項，answer 必須與其中一個選項文字「完全一字不差相同」。
+   - "true_false"（是非題）：options 固定為 ["⭕ 正確", "❌ 錯誤"]，answer 為其中之一。
+   - "fill_in"（數值填充題）：僅限答案「唯一且為純數字、小數或最簡分數（如 "12"、"3.5"、"3/5"）」的數學題使用！嚴禁出國字或答案不唯一的填空題；options 留空陣列 []，單位放在 unitSuffix（如 "公分"、"個"）。`
+    : `2. 題型嚴格僅限以下兩種（嚴禁產生任何填空題）：
+   - "single_choice"（單選題）：options 必須剛好 4 個選項，answer 必須與其中一個選項文字「完全一字不差相同」。
+   - "true_false"（是非題）：options 固定為 ["⭕ 正確", "❌ 錯誤"]，answer 為其中之一。`;
+
   const prompt = `你是台灣國小${curriculum.publisher}版（${curriculum.academicYear}學年度）資深命題老師。
 請為「國小${curriculum.grade}年級第${curriculum.semester}學期・${curriculum.subjectLabel}」設計 ${questionCount} 道不重複的原創練習題。
 
@@ -101,16 +110,17 @@ ${curriculum.gradeConstraints.map((c) => `- ${c}`).join('\n')}
 
 【格式與省 Token 嚴格規範】
 1. 全程使用台灣繁體中文與國小課本慣用術語，**絕對不要在國字旁加任何注音符號**（前端已有注音字型）。
-2. 題型可包含：
-   - "single_choice"（單選題）：options 必須剛好 4 個選項，answer 必須與其中一個選項文字「完全一字不差相同」。
-   - "true_false"（是非題）：options 固定為 ["⭕ 正確", "❌ 錯誤"]，answer 為其中之一。
-   - "fill_in"（填充題）：options 留空陣列 []，answer 只填純數字或最簡分數（如 "12"、"3/5"），單位放在 unitSuffix（如 "公分"、"個"）。
+${questionTypeRule}
 3. explanation 用國小${curriculum.grade}年級看得懂的簡短白話文（60字內）說明解法。`;
 
-  // 動態 Schema：只有數學科才開啟 verificationSteps 先算再填答案；自然/社會/生活直接省略該欄位省一半輸出 Token
+  // 動態 Schema：非數學科從結構上完全禁止 fill_in 填空題，且關閉 verificationSteps 省一半輸出 Token
+  const allowedTypes = isMath
+    ? ['single_choice', 'true_false', 'fill_in']
+    : ['single_choice', 'true_false'];
+
   const itemProperties: Record<string, unknown> = {
     unitNumber: { type: 'INTEGER', description: '對應的單元編號' },
-    type: { type: 'STRING', enum: ['single_choice', 'true_false', 'fill_in'] },
+    type: { type: 'STRING', enum: allowedTypes },
     question: { type: 'STRING', description: '題幹文字（純國字不含注音）' },
   };
 
