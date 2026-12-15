@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { GeminiSettings } from '../types/quiz';
 import { exportAiPoolAsJsonBlob, loadAiCachedPool } from '../services/storage';
 
@@ -9,6 +9,13 @@ interface ApiKeyModalProps {
   onClose: () => void;
 }
 
+function maskKeyPreview(key: string): string {
+  const k = key.trim();
+  if (!k) return '';
+  if (k.length <= 8) return `${k.slice(0, 2)}...${k.slice(-2)}`;
+  return `${k.slice(0, 4)}...${k.slice(-4)}`;
+}
+
 export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
   open,
   settings,
@@ -17,9 +24,24 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
 }) => {
   const [apiKey, setApiKey] = useState(settings.apiKey);
   const [model, setModel] = useState<GeminiSettings['model']>(settings.model);
+  const [showRawKey, setShowRawKey] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // 每次打開視窗或外部（如 #key= 連結）更新金鑰時，同步內部欄位狀態
+  useEffect(() => {
+    if (open) {
+      setApiKey(settings.apiKey);
+      setModel(settings.model);
+      setShowRawKey(false);
+    }
+  }, [open, settings.apiKey, settings.model]);
+
   if (!open) return null;
+
+  const savedKey = settings.apiKey.trim();
+  const draftKey = apiKey.trim();
+  const hasSavedKey = savedKey.length > 0;
+  const isDirty = draftKey !== savedKey;
 
   const cachedCount = loadAiCachedPool().length;
   const shareUrl =
@@ -67,23 +89,73 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
           純前端架構：API Key 只儲存在這台裝置的瀏覽器 <code className="rounded bg-slate-100 px-1">localStorage</code>，絕不會上傳到 GitHub。若只使用綠色「⚡ 秒出練習題（0 Token）」，甚至不需設定金鑰即可無限刷題！
         </p>
 
-        <label className="mb-1.5 block text-xs font-bold text-slate-700">
-          Gemini API Key（可由 Google AI Studio 免費申請）
-        </label>
-        <input
-          type="search"
-          name="gemini_token_local"
-          autoComplete="off"
-          spellCheck={false}
-          data-lpignore="true"
-          data-1p-ignore="true"
-          data-form-type="other"
-          style={{ WebkitTextSecurity: 'disc' } as React.CSSProperties}
-          value={apiKey}
-          onChange={(e) => setApiKey(e.target.value)}
-          placeholder="貼上從 Google AI Studio 複製的 API Key"
-          className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-        />
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+          <label className="text-xs font-bold text-slate-700">
+            Gemini API Key
+          </label>
+          <div className="flex items-center gap-2">
+            {isDirty ? (
+              <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
+                ✏️ 已修改（請按下方儲存）
+              </span>
+            ) : hasSavedKey ? (
+              <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-700">
+                ✔ 本機已儲存 ({maskKeyPreview(savedKey)})
+              </span>
+            ) : (
+              <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">
+                尚未儲存金鑰
+              </span>
+            )}
+
+            {hasSavedKey && !isDirty && (
+              <button
+                type="button"
+                onClick={() => {
+                  setApiKey('');
+                  onSave({ apiKey: '', model });
+                }}
+                className="text-[11px] font-semibold text-rose-500 hover:underline"
+              >
+                清除
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="relative mb-4">
+          <input
+            type="search"
+            name="gemini_token_local"
+            autoComplete="off"
+            spellCheck={false}
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
+            style={
+              showRawKey
+                ? undefined
+                : ({ WebkitTextSecurity: 'disc' } as unknown as React.CSSProperties)
+            }
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder={hasSavedKey ? '已存有金鑰，可直接貼上新金鑰覆蓋' : '貼上從 Google AI Studio 複製的 API Key'}
+            className={`w-full rounded-lg border px-3 py-2 pr-14 text-sm focus:outline-none ${
+              hasSavedKey && !isDirty
+                ? 'border-emerald-400 bg-emerald-50/30 focus:border-blue-500'
+                : 'border-slate-300 bg-white focus:border-blue-500'
+            }`}
+          />
+          {draftKey && (
+            <button
+              type="button"
+              onClick={() => setShowRawKey((v) => !v)}
+              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+            >
+              {showRawKey ? '隱藏' : '顯示'}
+            </button>
+          )}
+        </div>
 
         <label className="mb-1.5 block text-xs font-bold text-slate-700">預設出題模型</label>
         <select
