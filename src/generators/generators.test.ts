@@ -156,4 +156,35 @@ describe('Curriculum JSONs & Zero-Token Generators', () => {
       }
     }
   });
+
+  it('progresses garden plants through Lv.1-Lv.6, harvests at 120 drops, and unlocks golden pot on lap 2', async () => {
+    const { computeGardenProgress } = await import('../components/PlantGardenSvg');
+
+    const start = computeGardenProgress(0);
+    expect(start.currentPlant.id).toBe('strawberry');
+    expect(start.stage.lv).toBe(1);
+    expect(start.harvestedTotal).toBe(0);
+
+    // 第 1 天完成 5 題暖身（5題 + 10陽光 = 15💧）立刻破土發芽 Lv.2
+    const day1 = computeGardenProgress(15);
+    expect(day1.stage.lv).toBe(2);
+    expect(day1.stage.title).toBe('新芽破土');
+
+    // 累積 105💧 進入 Lv.6 豐收結果欣賞期
+    const ripe = computeGardenProgress(105);
+    expect(ripe.stage.lv).toBe(6);
+    expect(ripe.currentPlant.id).toBe('strawberry');
+
+    // 滿 120💧 收成第 1 株草莓，換種第 2 株陽光向日葵 Lv.1
+    const nextPlant = computeGardenProgress(120);
+    expect(nextPlant.harvestedTotal).toBe(1);
+    expect(nextPlant.currentPlant.id).toBe('sunflower');
+    expect(nextPlant.stage.lv).toBe(1);
+    expect(nextPlant.isGoldenPot).toBe(false);
+
+    // 8 株全收成（8 * 120 = 960💧）進入金色花盆二周目
+    const lap2 = computeGardenProgress(960);
+    expect(lap2.harvestedTotal).toBe(8);
+    expect(lap2.isGoldenPot).toBe(true);
+  });
 });

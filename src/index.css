@@ -14,3 +14,19 @@
 .zhuyin-mode .quiz-option {
   font-size: 1.2rem;
 }
+
+@keyframes plantSway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+.plant-sway {
+  transform-origin: 60px 92px;
+  animation: plantSway 3.8s ease-in-out infinite;
+}
+

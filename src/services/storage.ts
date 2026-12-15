@@ -268,6 +268,8 @@ export interface ComputedPracticeStats {
   todayCount: number;
   streakDays: number;
   totalCount: number;
+  activeDaysCount: number;
+  totalDrops: number;
   peakDailyCount: number;
   dailySeries: DailySeriesPoint[];
 }
@@ -286,6 +288,13 @@ export function computePracticeStats(
     byDate.set(item.date, (byDate.get(item.date) || 0) + item.count);
     totalCount += item.count;
   }
+
+  let activeDaysCount = 0;
+  for (const cnt of byDate.values()) {
+    if (cnt > 0) activeDaysCount += 1;
+  }
+  // 1題 = 1滴露水；每個有練習的日子額外獎勵「每日陽光 +10滴露水」
+  const totalDrops = totalCount + activeDaysCount * 10;
 
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const todayKey = toLocalDateKey(todayStart);
@@ -326,6 +335,8 @@ export function computePracticeStats(
     todayCount,
     streakDays,
     totalCount,
+    activeDaysCount,
+    totalDrops,
     peakDailyCount,
     dailySeries,
   };

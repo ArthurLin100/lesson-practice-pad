@@ -6,6 +6,7 @@ interface QuizRunnerProps {
   questions: QuizQuestion[];
   answers: Record<string, string>;
   graded: boolean;
+  gardenRewardMsg?: string | null;
   onSelectAnswer: (questionId: string, val: string) => void;
   onSubmitQuiz: () => void;
   onRetrySameQuiz: () => void;
@@ -42,6 +43,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
   questions,
   answers,
   graded,
+  gardenRewardMsg,
   onSelectAnswer,
   onSubmitQuiz,
   onRetrySameQuiz,
@@ -91,6 +93,11 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
             <div className="mt-1 text-2xl font-extrabold text-blue-700 sm:text-3xl">
               得分：{score} 分（答對 {correctCount} / {questions.length} 題）
             </div>
+            {gardenRewardMsg && (
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+                {gardenRewardMsg}
+              </div>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             <button

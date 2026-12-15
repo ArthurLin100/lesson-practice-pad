@@ -17,6 +17,7 @@ import {
   appendToAiCachedPool,
   clearSeenQuestionIds,
   clearWrongBook,
+  computePracticeStats,
   consumeApiKeyFromUrlHash,
   loadGeminiSettings,
   loadPracticeLogs,
@@ -29,6 +30,7 @@ import {
   saveGeminiSettings,
   saveUiPrefs,
 } from './services/storage';
+import { computeGardenProgress } from './components/PlantGardenSvg';
 import { assembleZeroTokenQuiz, getScopeZeroTokenStats } from './generators/quizAssembler';
 import { SetupPanel } from './components/SetupPanel';
 import { isAnswerCorrect, QuizRunner } from './components/QuizRunner';
@@ -72,6 +74,7 @@ export const App: React.FC = () => {
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [graded, setGraded] = useState<boolean>(false);
+  const [gardenRewardMsg, setGardenRewardMsg] = useState<string | null>(null);
   const [generatingAi, setGeneratingAi] = useState<boolean>(false);
 
   const [wrongRecords, setWrongRecords] = useState<WrongQuestionRecord[]>(() => loadWrongBook());
@@ -251,6 +254,7 @@ export const App: React.FC = () => {
     setQuizScopeLabel(label);
     setUserAnswers({});
     setGraded(false);
+    setGardenRewardMsg(null);
     setActiveTab('quiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -342,7 +346,31 @@ export const App: React.FC = () => {
     if (graded) return;
     setGraded(true);
     markQuestionsSeen(quizQuestions.map((q) => q.id));
-    setPracticeLogs(recordPracticeQuestions(quizQuestions));
+
+    const prevStats = computePracticeStats(practiceLogs, 'all');
+    const prevGarden = computeGardenProgress(prevStats.totalDrops);
+
+    const nextLogs = recordPracticeQuestions(quizQuestions);
+    setPracticeLogs(nextLogs);
+
+    const nextStats = computePracticeStats(nextLogs, 'all');
+    const nextGarden = computeGardenProgress(nextStats.totalDrops);
+    const gained = nextStats.totalDrops - prevStats.totalDrops;
+    const sunBonus = gained > quizQuestions.length ? '（含今日陽光 +10💧）' : '';
+
+    if (nextGarden.harvestedTotal > prevGarden.harvestedTotal) {
+      setGardenRewardMsg(
+        `🏆 獲得 +${gained}💧${sunBonus}！恭喜收成「${prevGarden.currentPlant.emoji} ${prevGarden.currentPlant.name}」，已播下新種子「${nextGarden.currentPlant.emoji} ${nextGarden.currentPlant.name}」！`
+      );
+    } else if (nextGarden.stage.lv > prevGarden.stage.lv) {
+      setGardenRewardMsg(
+        `🌱 獲得 +${gained}💧${sunBonus}！「${nextGarden.currentPlant.emoji} ${nextGarden.currentPlant.name}」長大升級為 Lv.${nextGarden.stage.lv}（${nextGarden.stage.title}）！`
+      );
+    } else {
+      setGardenRewardMsg(
+        `💧 小花園澆水 +${gained}💧${sunBonus}！目前 ${nextGarden.cycleDrops}/120💧（${nextGarden.nextMilestoneText}）`
+      );
+    }
 
     const wrongs = quizQuestions
       .filter((q) => !isAnswerCorrect(q, userAnswers[q.id]))
@@ -554,6 +582,7 @@ export const App: React.FC = () => {
                 questions={quizQuestions}
                 answers={userAnswers}
                 graded={graded}
+                gardenRewardMsg={gardenRewardMsg}
                 onSelectAnswer={(qId, val) =>
                   setUserAnswers((prev) => ({ ...prev, [qId]: val }))
                 }
@@ -561,6 +590,7 @@ export const App: React.FC = () => {
                 onRetrySameQuiz={() => {
                   setUserAnswers({});
                   setGraded(false);
+                  setGardenRewardMsg(null);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 onBackToSetup={() => setActiveTab('setup')}
