@@ -86,7 +86,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
           </button>
         </div>
         <p className="mb-4 text-xs leading-relaxed text-slate-500">
-          純前端架構：API Key 只儲存在這台裝置的瀏覽器 <code className="rounded bg-slate-100 px-1">localStorage</code>，絕不會上傳到 GitHub。若只使用綠色「⚡ 秒出練習題（0 Token）」，甚至不需設定金鑰即可無限刷題！
+          API Key 只儲存在這台裝置的瀏覽器中，不會上傳到任何地方。若只使用「⚡ 秒出練習題」，不需設定金鑰即可練習。
         </p>
 
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
@@ -173,7 +173,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
             gemini-4-hydrogen（Gemini 4 輕快版：推理力更強）
           </option>
           <option value="gemini-4-neon">
-            gemini-4-neon（Gemini 4 進階版：適合五年級高難度素養應用題）
+            gemini-4-neon（Gemini 4 進階版：適合高年級高難度素養應用題）
           </option>
         </select>
 
@@ -201,7 +201,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
               📦 本機已快取 AI 題目：{cachedCount} 題
             </div>
             <div className="text-[11px] text-emerald-700">
-              AI 出過的新題會自動留在本機重用，也可匯出 JSON 備份回 GitHub
+              AI 出過的新題會自動留在本機重用，也可匯出 JSON 備份
             </div>
           </div>
           {cachedCount > 0 && (
