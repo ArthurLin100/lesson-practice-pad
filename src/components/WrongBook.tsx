@@ -29,11 +29,11 @@ export const WrongBook: React.FC<WrongBookProps> = ({
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-bold tracking-wider text-blue-600 uppercase">
-            LOCALSTORAGE · 本機錯題紀錄
+          <div className="text-xs font-bold tracking-wider text-blue-600">
+            本機錯題紀錄
           </div>
           <h2 className="mt-0.5 text-lg font-bold text-slate-800">
-            📕 錯題複習本（不需登入，自動保存在此裝置）
+            📕 錯題複習本
           </h2>
         </div>
 
@@ -59,7 +59,7 @@ export const WrongBook: React.FC<WrongBookProps> = ({
                 onClick={() => onPracticeExactWrong(filtered)}
                 className="rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700"
               >
-                ⚡ 直接重測這 {filtered.length} 題 (0 Token)
+                ⚡ 直接重測這 {filtered.length} 題
               </button>
               <button
                 type="button"

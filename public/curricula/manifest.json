@@ -20,7 +20,7 @@
         },
         {
           "id": "life",
-          "label": "生活（自然＋社會）",
+          "label": "生活",
           "icon": "🌱",
           "semesters": {
             "1": "115/nani/g1-s1-life.json",
@@ -46,7 +46,7 @@
         },
         {
           "id": "life",
-          "label": "生活（自然＋社會）",
+          "label": "生活",
           "icon": "🌱",
           "semesters": {
             "1": "115/nani/g2-s1-life.json",

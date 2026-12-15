@@ -148,7 +148,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
               >
                 <div className="text-sm sm:text-base">{g.label}</div>
                 <div className={`mt-0.5 text-[11px] ${isSelected ? 'text-blue-600' : 'text-slate-400'}`}>
-                  {g.available ? `${manifest.academicYear} ${manifest.publisher}已內建` : '預留擴充'}
+                  {g.available ? '已內建' : '預留擴充'}
                 </div>
               </button>
             );
@@ -180,9 +180,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
           </div>
 
           <div className="sm:col-span-2">
-            <div className="mb-2 text-xs font-semibold text-slate-500">
-              科目（依年級課綱自動切換）
-            </div>
+            <div className="mb-2 text-xs font-semibold text-slate-500">科目</div>
             <div className="flex flex-wrap gap-2">
               {activeGradeMeta.subjects.map((sub) => {
                 const selected = subject === sub.id;
@@ -264,7 +262,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
                 onClick={() => onChangeRange(0, Math.floor((units.length - 1) / 2))}
                 className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 hover:border-blue-400 hover:text-blue-600"
               >
-                ⚡ 前半學期（期中考範圍）
+                ⚡ 前半學期
               </button>
               <button
                 type="button"
@@ -273,7 +271,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
                 }
                 className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 hover:border-blue-400 hover:text-blue-600"
               >
-                ⚡ 後半學期（期末考範圍）
+                ⚡ 後半學期
               </button>
               <button
                 type="button"
@@ -287,7 +285,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
             {/* 小節勾選清單 */}
             <div className="mt-3.5 rounded-xl border border-slate-200 bg-slate-50/50 p-4">
               <div className="mb-2 text-xs font-bold text-slate-500">
-                📋 本次納入出題的小節重點（若某小節老師還沒教到，可取消勾選供 AI 出題參考）
+                📋 本次納入出題的小節重點
               </div>
               <div className="space-y-3">
                 {activeUnits.map((u) => (
@@ -394,7 +392,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
         {subject === 'math' && (
           <div className="mt-4 border-t border-dashed border-slate-200 pt-4">
             <div className="mb-2 text-xs font-semibold text-slate-500">
-              🔢 數學題目形式（僅數學科顯示）
+              🔢 數學題目形式
             </div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {(
@@ -406,12 +404,12 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
                   },
                   {
                     id: 'calc_only',
-                    title: '純計算題（不出應用題）',
-                    sub: '直球算式 · 0 Token 秒出',
+                    title: '計算題',
+                    sub: '直球算式練習',
                   },
                   {
                     id: 'word_only',
-                    title: '專練文字應用題',
+                    title: '應用題',
                     sub: '訓練讀懂題意與列式',
                   },
                 ] as const
@@ -476,7 +474,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
             onClick={onStartZeroTokenQuiz}
             className="cursor-pointer rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-5 py-3.5 text-base font-bold text-white shadow-md shadow-emerald-600/20 transition hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50"
           >
-            ⚡ 秒出練習題（內建／公式 0 Token）
+            ⚡ 秒出練習題
           </button>
 
           <button
@@ -485,7 +483,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
             onClick={onStartAiQuiz}
             className="cursor-pointer rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-3.5 text-base font-bold text-white shadow-md shadow-blue-600/20 transition hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50"
           >
-            {generatingAi ? '⏳ Gemini 正在命題中...' : '✨ AI 產生新題（Gemini）'}
+            {generatingAi ? '⏳ Gemini 正在命題中...' : '✨ AI 產生新題'}
           </button>
         </div>
       </div>

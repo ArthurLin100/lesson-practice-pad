@@ -31,10 +31,10 @@ export function isAnswerCorrect(q: QuizQuestion, rawUserAns: string | undefined)
 }
 
 const SOURCE_BADGE: Record<QuizQuestion['source'], string> = {
-  builtin_formula: '動態公式題 · 0 Token',
-  builtin_table: '內建知識庫 · 0 Token',
-  builtin_static: '內建精選題 · 0 Token',
-  ai_cached: '本機 AI 快取 · 0 Token',
+  builtin_formula: '動態公式題',
+  builtin_table: '內建知識庫',
+  builtin_static: '內建精選題',
+  ai_cached: '本機 AI 快取',
   ai_live: 'Gemini 即時新題',
 };
 
@@ -112,7 +112,7 @@ export const QuizRunner: React.FC<QuizRunnerProps> = ({
               onClick={onRegenerateZeroToken}
               className="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 sm:text-sm"
             >
-              ⚡ 同範圍再抽一卷 (0 Token)
+              ⚡ 同範圍再抽一卷
             </button>
             <button
               type="button"

@@ -241,7 +241,7 @@ export const App: React.FC = () => {
     const styleStr =
       curriculum.subject === 'math'
         ? mathStyle === 'calc_only'
-          ? ' · 純計算題'
+          ? ' · 計算題'
           : mathStyle === 'word_only'
             ? ' · 應用題'
             : ''
@@ -305,7 +305,7 @@ export const App: React.FC = () => {
       count: questionCount,
       mathStyle,
     });
-    launchQuiz(qs, buildScopeTitle('0 Token 內建／公式題'));
+    launchQuiz(qs, buildScopeTitle('內建／公式題'));
   };
 
   const handleStartAiQuiz = async () => {
@@ -387,7 +387,7 @@ export const App: React.FC = () => {
     const qs = records.slice(0, 20).map((r) => r.question);
     if (qs.length > 0) {
       setZhuyinEnabled(qs[0].grade <= 2);
-      launchQuiz(qs, `📕 錯題本直接重測（共 ${qs.length} 題 · 0 Token）`);
+      launchQuiz(qs, `📕 錯題本直接重測（共 ${qs.length} 題）`);
     }
   };
 
