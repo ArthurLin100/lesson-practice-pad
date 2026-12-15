@@ -133,4 +133,27 @@ describe('Curriculum JSONs & Zero-Token Generators', () => {
     expect(g5Stats.totalCount).toBe(25);
     expect(g5Stats.streakDays).toBe(2);
   });
+
+  it('generates 5 choice/true-false only questions in quick warmup mode with zero fill_in', async () => {
+    const { convertFillInToSingleChoice } = await import('./quizAssembler');
+
+    for (const file of ['g1-s1-math.json', 'g5-s1-math.json', 'g5-s2-math.json']) {
+      const doc = JSON.parse(
+        fs.readFileSync(path.join(PUBLIC_CURRICULA, '115/nani', file), 'utf-8')
+      ) as CurriculumDocument;
+
+      const rawMath = generateParametricMathQuestions(doc, [doc.units[0]], 15, 'calc_only');
+      const converted = rawMath.map((q) =>
+        q.type === 'fill_in' ? convertFillInToSingleChoice(q) : q
+      );
+
+      for (const q of converted) {
+        expect(['single_choice', 'true_false']).toContain(q.type);
+        expect(q.options).toBeDefined();
+        expect(q.options!.length).toBeGreaterThanOrEqual(2);
+        expect(q.options!).toContain(q.answer);
+        expect(new Set(q.options!).size).toBe(q.options!.length);
+      }
+    }
+  });
 });

@@ -19,6 +19,9 @@ export interface UiPreferences {
   grade: number;
   semester: 1 | 2;
   subject: SubjectId;
+  startUnitIdx: number;
+  endUnitIdx: number;
+  hasSavedHistory: boolean;
 }
 
 const VALID_MODELS = new Set([
@@ -69,24 +72,39 @@ export function consumeApiKeyFromUrlHash(): boolean {
   return true;
 }
 
+/**
+ * 讀取上次使用的科目與單元進度；若本機尚無任何紀錄，預設回傳最簡單的一年級上學期數學第 1 單元
+ */
 export function loadUiPrefs(): UiPreferences {
   try {
     const raw = localStorage.getItem(KEYS.PREFS);
     if (raw) {
       const p = JSON.parse(raw);
+      const start = Number.isInteger(p.startUnitIdx) && p.startUnitIdx >= 0 ? p.startUnitIdx : 0;
+      const end = Number.isInteger(p.endUnitIdx) && p.endUnitIdx >= start ? p.endUnitIdx : start;
       return {
-        grade: Number(p.grade) || 5,
+        grade: Number(p.grade) || 1,
         semester: p.semester === 2 ? 2 : 1,
         subject: p.subject || 'math',
+        startUnitIdx: start,
+        endUnitIdx: end,
+        hasSavedHistory: true,
       };
     }
   } catch {
     // ignore
   }
-  return { grade: 5, semester: 1, subject: 'math' };
+  return {
+    grade: 1,
+    semester: 1,
+    subject: 'math',
+    startUnitIdx: 0,
+    endUnitIdx: 0,
+    hasSavedHistory: false,
+  };
 }
 
-export function saveUiPrefs(prefs: UiPreferences): void {
+export function saveUiPrefs(prefs: Omit<UiPreferences, 'hasSavedHistory'>): void {
   localStorage.setItem(KEYS.PREFS, JSON.stringify(prefs));
 }
 

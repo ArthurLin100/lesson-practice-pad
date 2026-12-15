@@ -17,6 +17,76 @@ function shuffleArray<T>(items: T[]): T[] {
   return arr;
 }
 
+/**
+ * 將數值型填充題自動轉為 4 選 1 單選題（供「一鍵暖身」純選擇／是非免打字模式使用）
+ */
+export function convertFillInToSingleChoice(q: QuizQuestion): QuizQuestion {
+  if (q.type !== 'fill_in') return q;
+
+  const rawAns = q.answer.trim();
+  const suffix = q.unitSuffix
+    ? q.unitSuffix === '°' || q.unitSuffix === '%'
+      ? q.unitSuffix
+      : ` ${q.unitSuffix}`
+    : '';
+  const formattedAns = `${rawAns}${suffix}`;
+  const candidates = new Set<string>([formattedAns]);
+
+  if (rawAns.includes('/')) {
+    const [nStr, dStr] = rawAns.split('/');
+    const n = parseInt(nStr, 10) || 1;
+    const d = parseInt(dStr, 10) || 2;
+    const fracOffsets: [number, number][] = [
+      [n + 1, d],
+      [Math.max(1, n - 1), d === 2 && n === 1 ? 3 : d],
+      [n, d + 1],
+      [n + 1, d + 1],
+      [n + 2, d + 1],
+    ];
+    for (const [cn, cd] of fracOffsets) {
+      const s = `${cn}/${cd}${suffix}`;
+      if (s !== formattedAns) candidates.add(s);
+      if (candidates.size === 4) break;
+    }
+  } else if (rawAns.includes('.')) {
+    const val = parseFloat(rawAns);
+    const decimals = (rawAns.split('.')[1] || '').length || 1;
+    const step = Math.pow(10, -decimals);
+    for (const mult of [1, -1, 2, -2, 5, 10, 3, 4]) {
+      const nextVal = Number((val + mult * step).toFixed(decimals));
+      if (nextVal >= 0) {
+        const s = `${nextVal}${suffix}`;
+        if (s !== formattedAns) candidates.add(s);
+        if (candidates.size === 4) break;
+      }
+    }
+  } else {
+    const val = parseInt(rawAns, 10) || 0;
+    const step = val >= 10000 ? 1000 : val >= 200 ? 10 : 1;
+    for (const mult of [1, -1, 2, -2, 3, 4, -3, 5, 10]) {
+      const nextVal = val + mult * step;
+      if (nextVal >= 0) {
+        const s = `${nextVal}${suffix}`;
+        if (s !== formattedAns) candidates.add(s);
+        if (candidates.size === 4) break;
+      }
+    }
+  }
+
+  let fallback = 1;
+  while (candidates.size < 4) {
+    candidates.add(`${fallback++}${suffix}`);
+  }
+
+  return {
+    ...q,
+    type: 'single_choice',
+    options: shuffleArray(Array.from(candidates)),
+    answer: formattedAns,
+    unitSuffix: '',
+  };
+}
+
 export interface ZeroTokenStats {
   staticAndTableCount: number;
   aiCachedCount: number;
@@ -74,8 +144,9 @@ export function assembleZeroTokenQuiz(params: {
   selectedUnits: CurriculumUnit[];
   count: number;
   mathStyle: MathStyle;
+  choiceAndTrueFalseOnly?: boolean;
 }): QuizQuestion[] {
-  const { doc, selectedUnits, count, mathStyle } = params;
+  const { doc, selectedUnits, count, mathStyle, choiceAndTrueFalseOnly = false } = params;
   const unitSet = new Set(selectedUnits.map((u) => u.unitNumber));
   const seenIds = loadSeenQuestionIds();
 
@@ -95,12 +166,23 @@ export function assembleZeroTokenQuiz(params: {
     candidatePool = candidatePool.filter((q) => q.mathCategory === want);
   }
 
+  if (choiceAndTrueFalseOnly) {
+    candidatePool = candidatePool.map((q) =>
+      q.type === 'fill_in' ? convertFillInToSingleChoice(q) : q
+    );
+  }
+
   // 數學科：75%~100% 由動態公式產生器即時算出全新數字題（純計算題時 85% 以上直接走公式）
   if (doc.subject === 'math' && (doc.grade === 1 || doc.grade === 5)) {
     const unseenStatic = shuffleArray(candidatePool.filter((q) => !seenIds.has(q.id)));
     const staticQuota = Math.min(unseenStatic.length, Math.floor(count * 0.25));
     const formulaQuota = count - staticQuota;
-    const formulaItems = generateParametricMathQuestions(doc, selectedUnits, formulaQuota, mathStyle);
+    let formulaItems = generateParametricMathQuestions(doc, selectedUnits, formulaQuota, mathStyle);
+    if (choiceAndTrueFalseOnly) {
+      formulaItems = formulaItems.map((q) =>
+        q.type === 'fill_in' ? convertFillInToSingleChoice(q) : q
+      );
+    }
     return shuffleArray([...formulaItems, ...unseenStatic.slice(0, staticQuota)]).slice(0, count);
   }
 

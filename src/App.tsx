@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CurriculumDocument,
   CurriculumManifest,
@@ -46,6 +46,12 @@ export const App: React.FC = () => {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const initialPrefs = useMemo(() => loadUiPrefs(), []);
+  const [hasSavedHistory, setHasSavedHistory] = useState<boolean>(
+    initialPrefs.hasSavedHistory
+  );
+  const restoredInitialRangeRef = useRef<boolean>(false);
+  const isWarmupQuizRef = useRef<boolean>(false);
+
   const [grade, setGrade] = useState<number>(initialPrefs.grade);
   const [semester, setSemester] = useState<1 | 2>(initialPrefs.semester);
   const [subject, setSubject] = useState<SubjectId>(initialPrefs.subject);
@@ -53,8 +59,8 @@ export const App: React.FC = () => {
   const [zhuyinEnabled, setZhuyinEnabled] = useState<boolean>(initialPrefs.grade <= 2);
   const [zhuyinLoading, setZhuyinLoading] = useState<boolean>(false);
 
-  const [startUnitIdx, setStartUnitIdx] = useState<number>(0);
-  const [endUnitIdx, setEndUnitIdx] = useState<number>(0);
+  const [startUnitIdx, setStartUnitIdx] = useState<number>(initialPrefs.startUnitIdx);
+  const [endUnitIdx, setEndUnitIdx] = useState<number>(initialPrefs.endUnitIdx);
   const [selectedSubtopics, setSelectedSubtopics] = useState<string[]>([]);
   const [questionCount, setQuestionCount] = useState<number>(10);
   const [difficulty, setDifficulty] = useState<Difficulty>('exam');
@@ -128,18 +134,41 @@ export const App: React.FC = () => {
       return;
     }
 
-    saveUiPrefs({ grade, semester, subject });
     setLoadingCurriculum(true);
     setErrorMsg(null);
 
     fetchCurriculumDocument(relPath)
       .then((doc) => {
         setCurriculum(doc);
-        const defaultEnd = Math.min(2, Math.max(0, doc.units.length - 1));
-        setStartUnitIdx(0);
-        setEndUnitIdx(defaultEnd);
+        const maxIdx = Math.max(0, doc.units.length - 1);
+        let nextStart = 0;
+        let nextEnd = Math.min(2, maxIdx);
+
+        if (!restoredInitialRangeRef.current) {
+          restoredInitialRangeRef.current = true;
+          if (initialPrefs.hasSavedHistory) {
+            nextStart = Math.min(initialPrefs.startUnitIdx, maxIdx);
+            nextEnd = Math.min(Math.max(nextStart, initialPrefs.endUnitIdx), maxIdx);
+          } else {
+            // 全新裝置無紀錄時，預設鎖定最基礎的一年級上學期第 1 單元
+            nextStart = 0;
+            nextEnd = 0;
+          }
+        } else {
+          saveUiPrefs({
+            grade,
+            semester,
+            subject,
+            startUnitIdx: nextStart,
+            endUnitIdx: nextEnd,
+          });
+          setHasSavedHistory(true);
+        }
+
+        setStartUnitIdx(nextStart);
+        setEndUnitIdx(nextEnd);
         const initialSubs = doc.units
-          .slice(0, defaultEnd + 1)
+          .slice(nextStart, nextEnd + 1)
           .flatMap((u) => u.subtopics.map((s) => `${u.unitNumber}:${s}`));
         setSelectedSubtopics(initialSubs);
       })
@@ -149,7 +178,7 @@ export const App: React.FC = () => {
       .finally(() => {
         setLoadingCurriculum(false);
       });
-  }, [manifest, grade, semester, subject]);
+  }, [manifest, grade, semester, subject, initialPrefs]);
 
   const handleSelectGrade = (nextGrade: number) => {
     setGrade(nextGrade);
@@ -165,6 +194,14 @@ export const App: React.FC = () => {
   const handleChangeRange = (nextStart: number, nextEnd: number) => {
     setStartUnitIdx(nextStart);
     setEndUnitIdx(nextEnd);
+    saveUiPrefs({
+      grade,
+      semester,
+      subject,
+      startUnitIdx: nextStart,
+      endUnitIdx: nextEnd,
+    });
+    setHasSavedHistory(true);
     if (curriculum) {
       const subs = curriculum.units
         .slice(nextStart, nextEnd + 1)
@@ -218,9 +255,46 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const persistCurrentScope = () => {
+    saveUiPrefs({
+      grade,
+      semester,
+      subject,
+      startUnitIdx,
+      endUnitIdx,
+    });
+    setHasSavedHistory(true);
+  };
+
+  const handleQuickWarmup = () => {
+    if (!curriculum || selectedUnits.length === 0) return;
+    setErrorMsg(null);
+    isWarmupQuizRef.current = true;
+    persistCurrentScope();
+    const qs = assembleZeroTokenQuiz({
+      doc: curriculum,
+      selectedUnits,
+      count: 5,
+      mathStyle: 'mixed',
+      choiceAndTrueFalseOnly: true,
+    });
+    const firstU = selectedUnits[0].unitNumber;
+    const lastU = selectedUnits[selectedUnits.length - 1].unitNumber;
+    const rangeStr =
+      firstU === lastU
+        ? `第 ${firstU} ${curriculum.unitPrefix}`
+        : `第 ${firstU}～${lastU} ${curriculum.unitPrefix}`;
+    launchQuiz(
+      qs,
+      `🔥 暖身 5 題 · ${curriculum.grade}年級${curriculum.semester === 1 ? '上' : '下'} · ${curriculum.publisher}${curriculum.subjectLabel} · ${rangeStr}`
+    );
+  };
+
   const handleStartZeroTokenQuiz = () => {
     if (!curriculum || selectedUnits.length === 0) return;
     setErrorMsg(null);
+    isWarmupQuizRef.current = false;
+    persistCurrentScope();
     const qs = assembleZeroTokenQuiz({
       doc: curriculum,
       selectedUnits,
@@ -237,6 +311,8 @@ export const App: React.FC = () => {
       return;
     }
     setErrorMsg(null);
+    isWarmupQuizRef.current = false;
+    persistCurrentScope();
     setGeneratingAi(true);
     try {
       const qs = await generateQuizWithGemini({
@@ -450,6 +526,7 @@ export const App: React.FC = () => {
                 customNote={customNote}
                 zeroTokenStats={zeroTokenStats}
                 practiceLogs={practiceLogs}
+                hasSavedHistory={hasSavedHistory}
                 generatingAi={generatingAi}
                 onSelectGrade={handleSelectGrade}
                 onSelectSemester={setSemester}
@@ -460,6 +537,7 @@ export const App: React.FC = () => {
                 onChangeDifficulty={setDifficulty}
                 onChangeMathStyle={setMathStyle}
                 onChangeNote={setCustomNote}
+                onQuickWarmup={handleQuickWarmup}
                 onStartZeroTokenQuiz={handleStartZeroTokenQuiz}
                 onStartAiQuiz={handleStartAiQuiz}
                 onResetSeenHistory={() => {
@@ -486,7 +564,11 @@ export const App: React.FC = () => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 onBackToSetup={() => setActiveTab('setup')}
-                onRegenerateZeroToken={handleStartZeroTokenQuiz}
+                onRegenerateZeroToken={() =>
+                  isWarmupQuizRef.current
+                    ? handleQuickWarmup()
+                    : handleStartZeroTokenQuiz()
+                }
               />
             )}
 

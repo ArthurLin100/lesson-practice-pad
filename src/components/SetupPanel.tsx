@@ -27,6 +27,7 @@ interface SetupPanelProps {
   customNote: string;
   zeroTokenStats: ZeroTokenStats | null;
   practiceLogs: PracticeLogEntry[];
+  hasSavedHistory: boolean;
   generatingAi: boolean;
   onSelectGrade: (g: number) => void;
   onSelectSemester: (s: 1 | 2) => void;
@@ -37,6 +38,7 @@ interface SetupPanelProps {
   onChangeDifficulty: (diff: Difficulty) => void;
   onChangeMathStyle: (style: MathStyle) => void;
   onChangeNote: (note: string) => void;
+  onQuickWarmup: () => void;
   onStartZeroTokenQuiz: () => void;
   onStartAiQuiz: () => void;
   onResetSeenHistory: () => void;
@@ -58,6 +60,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
   customNote,
   zeroTokenStats,
   practiceLogs,
+  hasSavedHistory,
   generatingAi,
   onSelectGrade,
   onSelectSemester,
@@ -68,6 +71,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
   onChangeDifficulty,
   onChangeMathStyle,
   onChangeNote,
+  onQuickWarmup,
   onStartZeroTokenQuiz,
   onStartAiQuiz,
   onResetSeenHistory,
@@ -77,6 +81,13 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
   const activeUnits = units.slice(startUnitIdx, endUnitIdx + 1);
   const prefixLabel = curriculum?.unitPrefix || '單元';
 
+  const warmupRangeText =
+    activeUnits.length === 0
+      ? '載入中...'
+      : activeUnits.length === 1
+        ? `第 ${activeUnits[0].unitNumber} ${prefixLabel}（${activeUnits[0].title}）`
+        : `第 ${activeUnits[0].unitNumber}～${activeUnits[activeUnits.length - 1].unitNumber} ${prefixLabel}`;
+
   return (
     <div className="space-y-4">
       {/* 精巧版「數字＋近 14 天趨勢折線圖」合一區塊 */}
@@ -84,6 +95,31 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
         logs={practiceLogs}
         availableGrades={manifest.grades.filter((g) => g.available)}
       />
+
+      {/* 🚀 一鍵暖身快練列（5 題純是非／選擇、依上次進度或預設一年級最基礎單元） */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50/90 to-orange-50/80 px-4 py-3 shadow-2xs sm:px-5">
+        <div className="min-w-0">
+          <div className="text-sm font-extrabold text-amber-950">
+            🔥 暖身快練 · 5 題是非／選擇（免打字秒出）
+          </div>
+          <div className="mt-0.5 truncate text-xs text-amber-800/90">
+            {hasSavedHistory ? '依上次設定：' : '尚無紀錄（預設最基礎入門）：'}
+            <span className="font-semibold">
+              {grade}年級{semester === 1 ? '上' : '下'} · {curriculum?.subjectLabel || ''} ·{' '}
+              {warmupRangeText}
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={!curriculum || loadingCurriculum || generatingAi}
+          onClick={onQuickWarmup}
+          className="shrink-0 cursor-pointer rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-extrabold text-white shadow-sm shadow-orange-500/20 transition hover:from-amber-600 hover:to-orange-600 disabled:opacity-50"
+        >
+          🚀 一鍵出題（5 題）
+        </button>
+      </div>
 
       {/* STEP 1：年級、學期、科目 */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
