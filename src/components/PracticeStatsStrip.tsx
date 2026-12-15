@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { ManifestGrade, PracticeLogEntry } from '../types/quiz';
 import { computePracticeStats } from '../services/storage';
 import {
@@ -21,6 +21,23 @@ export const PracticeStatsStrip: React.FC<PracticeStatsStripProps> = ({
   const [gradeFilter, setGradeFilter] = useState<'all' | number>('all');
   const [activePointIdx, setActivePointIdx] = useState<number | null>(null);
   const [almanacOpen, setAlmanacOpen] = useState<boolean>(false);
+  const chartWrapRef = useRef<HTMLDivElement | null>(null);
+  const [chartWidth, setChartWidth] = useState<number>(520);
+
+  // 動態量測容器真實寬度，讓 SVG 1:1 撐滿全寬不縮在中間，且日期座標與圓點 100% 垂直對齊
+  useEffect(() => {
+    const el = chartWrapRef.current;
+    if (!el) return;
+    const updateWidth = () => {
+      if (el.clientWidth > 0) {
+        setChartWidth(Math.round(el.clientWidth));
+      }
+    };
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const stats = useMemo(
     () => computePracticeStats(logs, gradeFilter),
@@ -32,26 +49,29 @@ export const PracticeStatsStrip: React.FC<PracticeStatsStripProps> = ({
     [stats.totalDrops]
   );
 
-  const W = 440;
-  const H = 50;
-  const padX = 8;
-  const padY = 7;
+  const W = Math.max(240, chartWidth);
+  const H = 62;
+  const padX = 18;
+  const plotTop = 7;
+  const plotBottom = 43;
+  const labelY = 58;
   const maxVal = Math.max(stats.peakDailyCount, 10);
 
   const coords = stats.dailySeries.map((pt, i) => {
     const x = padX + (i / (stats.dailySeries.length - 1)) * (W - padX * 2);
-    const y = H - padY - (pt.count / maxVal) * (H - padY * 2);
+    const y = plotBottom - (pt.count / maxVal) * (plotBottom - plotTop);
     return { ...pt, x, y };
   });
 
   const polylinePoints = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
   const areaPath =
-    `M ${coords[0].x.toFixed(1)},${H - padY} ` +
+    `M ${coords[0].x.toFixed(1)},${plotBottom} ` +
     coords.map((c) => `L ${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ') +
-    ` L ${coords[coords.length - 1].x.toFixed(1)},${H - padY} Z`;
+    ` L ${coords[coords.length - 1].x.toFixed(1)},${plotBottom} Z`;
 
   const hoveredPoint = activePointIdx !== null ? coords[activePointIdx] : null;
   const scopeLabel = gradeFilter === 'all' ? '全部年級合計' : `${gradeFilter}年級專屬花園`;
+  const tickIndices = new Set([0, 4, 9, coords.length - 1]);
 
   return (
     <>
@@ -133,13 +153,18 @@ export const PracticeStatsStrip: React.FC<PracticeStatsStripProps> = ({
               <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5">
                 累計 <strong className="text-xs font-extrabold text-slate-800">{stats.totalCount}</strong> 題
               </span>
+              {hoveredPoint && (
+                <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10.5px] font-bold text-blue-700">
+                  {hoveredPoint.label}：{hoveredPoint.count} 題
+                </span>
+              )}
             </div>
 
             <div className="inline-flex gap-0.5 rounded-lg bg-slate-100 p-0.5">
               <button
                 type="button"
                 onClick={() => setGradeFilter('all')}
-                className={`rounded-md px-2 py-0.5 text-[10.5px] font-bold transition ${
+                className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-bold transition ${
                   gradeFilter === 'all'
                     ? 'bg-white text-blue-600 shadow-2xs'
                     : 'text-slate-500 hover:text-slate-700'
@@ -152,22 +177,29 @@ export const PracticeStatsStrip: React.FC<PracticeStatsStripProps> = ({
                   key={g.grade}
                   type="button"
                   onClick={() => setGradeFilter(g.grade)}
-                  className={`rounded-md px-2 py-0.5 text-[10.5px] font-bold transition ${
+                  className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-bold transition ${
                     gradeFilter === g.grade
                       ? 'bg-white text-blue-600 shadow-2xs'
                       : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
-                  {g.grade}年級
+                  {g.grade}年
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="h-12 w-full" onMouseLeave={() => setActivePointIdx(null)}>
+          <div
+            ref={chartWrapRef}
+            className="w-full"
+            style={{ height: `${H}px` }}
+            onMouseLeave={() => setActivePointIdx(null)}
+          >
             <svg
               viewBox={`0 0 ${W} ${H}`}
-              className="h-full w-full overflow-visible"
+              width={W}
+              height={H}
+              className="block w-full overflow-visible"
               role="img"
               aria-label="近 14 天每日作答題數折線圖"
             >
@@ -180,9 +212,9 @@ export const PracticeStatsStrip: React.FC<PracticeStatsStripProps> = ({
 
               <line
                 x1={padX}
-                y1={H - padY}
+                y1={plotBottom}
                 x2={W - padX}
-                y2={H - padY}
+                y2={plotBottom}
                 stroke="#e2e8f0"
                 strokeWidth="1"
               />
@@ -214,20 +246,22 @@ export const PracticeStatsStrip: React.FC<PracticeStatsStripProps> = ({
                   >
                     <title>{`${c.label}：${c.count} 題`}</title>
                   </circle>
+
+                  {tickIndices.has(idx) && (
+                    <text
+                      x={c.x}
+                      y={labelY}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fontWeight={c.isToday ? '700' : '500'}
+                      fill={c.isToday ? '#2563eb' : '#94a3b8'}
+                    >
+                      {c.label}
+                    </text>
+                  )}
                 </g>
               ))}
             </svg>
-          </div>
-
-          <div className="flex justify-between text-[10px] text-slate-400">
-            <span>{coords[0]?.label}</span>
-            <span>{coords[4]?.label}</span>
-            <span>{coords[8]?.label}</span>
-            <span className="font-bold text-blue-600">
-              {hoveredPoint
-                ? `${hoveredPoint.label}：${hoveredPoint.count} 題`
-                : `今天 (${stats.todayCount}題 · 最高${stats.peakDailyCount}題)`}
-            </span>
           </div>
         </div>
       </section>

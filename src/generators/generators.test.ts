@@ -50,12 +50,22 @@ describe('Curriculum JSONs & Zero-Token Generators', () => {
       }
     }
 
-    // 確保靜態與知識表展開題庫總量破千題規模
-    expect(totalStaticExpanded).toBeGreaterThan(1300);
+    // 確保靜態與知識表展開題庫總量突破兩千五百題規模（涵蓋 1、2、5、6 年級共 20 冊）
+    expect(totalStaticExpanded).toBeGreaterThan(2500);
   });
 
   it('generates pure calculation questions only when mathStyle is calc_only, and all fill_in answers are strictly numeric', () => {
-    for (const file of ['g1-s1-math.json', 'g1-s2-math.json', 'g5-s1-math.json', 'g5-s2-math.json']) {
+    const mathFiles = [
+      'g1-s1-math.json',
+      'g1-s2-math.json',
+      'g2-s1-math.json',
+      'g2-s2-math.json',
+      'g5-s1-math.json',
+      'g5-s2-math.json',
+      'g6-s1-math.json',
+      'g6-s2-math.json',
+    ];
+    for (const file of mathFiles) {
       const doc = JSON.parse(
         fs.readFileSync(path.join(PUBLIC_CURRICULA, '115/nani', file), 'utf-8')
       ) as CurriculumDocument;

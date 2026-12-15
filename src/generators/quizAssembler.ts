@@ -130,7 +130,7 @@ export function getScopeZeroTokenStats(
     staticAndTableCount: expandedPool.length,
     aiCachedCount: aiCached.length,
     unseenCount,
-    hasInfiniteFormula: doc.subject === 'math' && (doc.grade === 1 || doc.grade === 5),
+    hasInfiniteFormula: doc.subject === 'math' && [1, 2, 5, 6].includes(doc.grade),
   };
 }
 
@@ -173,7 +173,7 @@ export function assembleZeroTokenQuiz(params: {
   }
 
   // 數學科：75%~100% 由動態公式產生器即時算出全新數字題（純計算題時 85% 以上直接走公式）
-  if (doc.subject === 'math' && (doc.grade === 1 || doc.grade === 5)) {
+  if (doc.subject === 'math' && [1, 2, 5, 6].includes(doc.grade)) {
     const unseenStatic = shuffleArray(candidatePool.filter((q) => !seenIds.has(q.id)));
     const staticQuota = Math.min(unseenStatic.length, Math.floor(count * 0.25));
     const formulaQuota = count - staticQuota;

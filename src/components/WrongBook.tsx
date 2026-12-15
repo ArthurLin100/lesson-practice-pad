@@ -47,7 +47,9 @@ export const WrongBook: React.FC<WrongBookProps> = ({
           >
             <option value="all">全部年級 ({records.length})</option>
             <option value={1}>一年級</option>
+            <option value={2}>二年級</option>
             <option value={5}>五年級</option>
+            <option value={6}>六年級</option>
           </select>
 
           {filtered.length > 0 && (

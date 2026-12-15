@@ -1,7 +1,7 @@
 {
   "academicYear": "115",
   "publisher": "南一",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "grades": [
     {
       "grade": 1,
@@ -32,11 +32,27 @@
     {
       "grade": 2,
       "label": "二年級",
-      "available": false,
+      "available": true,
       "defaultZhuyin": true,
       "subjects": [
-        { "id": "math", "label": "數學", "icon": "🔢", "semesters": {} },
-        { "id": "life", "label": "生活（自然＋社會）", "icon": "🌱", "semesters": {} }
+        {
+          "id": "math",
+          "label": "數學",
+          "icon": "🔢",
+          "semesters": {
+            "1": "115/nani/g2-s1-math.json",
+            "2": "115/nani/g2-s2-math.json"
+          }
+        },
+        {
+          "id": "life",
+          "label": "生活（自然＋社會）",
+          "icon": "🌱",
+          "semesters": {
+            "1": "115/nani/g2-s1-life.json",
+            "2": "115/nani/g2-s2-life.json"
+          }
+        }
       ]
     },
     {
@@ -99,12 +115,36 @@
     {
       "grade": 6,
       "label": "六年級",
-      "available": false,
+      "available": true,
       "defaultZhuyin": false,
       "subjects": [
-        { "id": "math", "label": "數學", "icon": "🔢", "semesters": {} },
-        { "id": "sci", "label": "自然科學", "icon": "🔬", "semesters": {} },
-        { "id": "soc", "label": "社會", "icon": "🌏", "semesters": {} }
+        {
+          "id": "math",
+          "label": "數學",
+          "icon": "🔢",
+          "semesters": {
+            "1": "115/nani/g6-s1-math.json",
+            "2": "115/nani/g6-s2-math.json"
+          }
+        },
+        {
+          "id": "sci",
+          "label": "自然科學",
+          "icon": "🔬",
+          "semesters": {
+            "1": "115/nani/g6-s1-sci.json",
+            "2": "115/nani/g6-s2-sci.json"
+          }
+        },
+        {
+          "id": "soc",
+          "label": "社會",
+          "icon": "🌏",
+          "semesters": {
+            "1": "115/nani/g6-s1-soc.json",
+            "2": "115/nani/g6-s2-soc.json"
+          }
+        }
       ]
     }
   ]
