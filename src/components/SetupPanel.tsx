@@ -100,7 +100,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50/90 to-orange-50/80 px-4 py-3 shadow-2xs sm:px-5">
         <div className="min-w-0">
           <div className="text-sm font-extrabold text-amber-950">
-            🔥 暖身快練 · 5 題是非／選擇（免打字秒出）
+            🔥 暖身快練 · 5 題是非／選擇
           </div>
           <div className="mt-0.5 truncate text-xs text-amber-800/90">
             {hasSavedHistory ? '依上次設定：' : '尚無紀錄（預設最基礎入門）：'}
