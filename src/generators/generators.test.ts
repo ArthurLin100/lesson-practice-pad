@@ -107,4 +107,30 @@ describe('Curriculum JSONs & Zero-Token Generators', () => {
     expect(isAnswerCorrect(sampleQ, '3/5')).toBe(true);
     expect(isAnswerCorrect(sampleQ, '6/10')).toBe(false);
   });
+
+  it('computes 14-day daily counts, grade filter, and consecutive streak accurately', async () => {
+    const { computePracticeStats } = await import('../services/storage');
+    const mockToday = new Date(2026, 11, 15, 14, 0, 0); // 2026-12-15 local
+
+    const logs = [
+      { date: '2026-12-13', grade: 5, count: 10 },
+      { date: '2026-12-14', grade: 5, count: 15 },
+      { date: '2026-12-14', grade: 1, count: 5 },
+      { date: '2026-12-15', grade: 1, count: 10 },
+    ];
+
+    const allStats = computePracticeStats(logs, 'all', mockToday);
+    expect(allStats.todayCount).toBe(10);
+    expect(allStats.totalCount).toBe(40);
+    expect(allStats.streakDays).toBe(3);
+    expect(allStats.dailySeries.length).toBe(14);
+    expect(allStats.dailySeries[13].isToday).toBe(true);
+    expect(allStats.dailySeries[13].count).toBe(10);
+
+    // 五年級今天還沒做題，但昨天跟前天都有做，連續天數應維持 2 天不歸零
+    const g5Stats = computePracticeStats(logs, 5, mockToday);
+    expect(g5Stats.todayCount).toBe(0);
+    expect(g5Stats.totalCount).toBe(25);
+    expect(g5Stats.streakDays).toBe(2);
+  });
 });

@@ -1,5 +1,6 @@
 import type {
   GeminiSettings,
+  PracticeLogEntry,
   QuizQuestion,
   SubjectId,
   WrongQuestionRecord,
@@ -10,6 +11,7 @@ const KEYS = {
   AI_POOL: 'lpp_ai_question_pool_v1',
   SEEN_IDS: 'lpp_seen_question_ids_v1',
   WRONG_BOOK: 'lpp_wrong_book_v1',
+  PRACTICE_LOGS: 'lpp_practice_logs_v1',
   PREFS: 'lpp_ui_prefs_v1',
 };
 
@@ -197,3 +199,117 @@ export function removeWrongRecord(recordId: string): WrongQuestionRecord[] {
 export function clearWrongBook(): void {
   localStorage.removeItem(KEYS.WRONG_BOOK);
 }
+
+// ==================== 本機每日練習題數紀錄（純練習量與連續天數） ====================
+
+export function toLocalDateKey(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function loadPracticeLogs(): PracticeLogEntry[] {
+  try {
+    const raw = localStorage.getItem(KEYS.PRACTICE_LOGS);
+    return raw ? (JSON.parse(raw) as PracticeLogEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordPracticeQuestions(
+  questions: Pick<QuizQuestion, 'grade'>[],
+  now: Date = new Date()
+): PracticeLogEntry[] {
+  if (questions.length === 0) return loadPracticeLogs();
+  const dateKey = toLocalDateKey(now);
+  const logs = loadPracticeLogs();
+
+  for (const q of questions) {
+    const existing = logs.find((item) => item.date === dateKey && item.grade === q.grade);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      logs.push({ date: dateKey, grade: q.grade, count: 1 });
+    }
+  }
+
+  localStorage.setItem(KEYS.PRACTICE_LOGS, JSON.stringify(logs));
+  return logs;
+}
+
+export interface DailySeriesPoint {
+  dateKey: string;
+  label: string;
+  count: number;
+  isToday: boolean;
+}
+
+export interface ComputedPracticeStats {
+  todayCount: number;
+  streakDays: number;
+  totalCount: number;
+  peakDailyCount: number;
+  dailySeries: DailySeriesPoint[];
+}
+
+export function computePracticeStats(
+  logs: PracticeLogEntry[],
+  gradeFilter: 'all' | number,
+  now: Date = new Date()
+): ComputedPracticeStats {
+  const filtered =
+    gradeFilter === 'all' ? logs : logs.filter((item) => item.grade === gradeFilter);
+
+  const byDate = new Map<string, number>();
+  let totalCount = 0;
+  for (const item of filtered) {
+    byDate.set(item.date, (byDate.get(item.date) || 0) + item.count);
+    totalCount += item.count;
+  }
+
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayKey = toLocalDateKey(todayStart);
+  const todayCount = byDate.get(todayKey) || 0;
+
+  // 計算連續練習天數（若今天尚未作答但昨天有作答，保留進行中的連續紀錄不歸零）
+  let streakDays = 0;
+  const cursor = new Date(todayStart);
+  if ((byDate.get(toLocalDateKey(cursor)) || 0) === 0) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  while ((byDate.get(toLocalDateKey(cursor)) || 0) > 0) {
+    streakDays += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  // 產生近 14 天趨勢序列（由舊到新）
+  const dailySeries: DailySeriesPoint[] = [];
+  let peakDailyCount = 0;
+  for (let offset = 13; offset >= 0; offset--) {
+    const d = new Date(todayStart);
+    d.setDate(d.getDate() - offset);
+    const key = toLocalDateKey(d);
+    const cnt = byDate.get(key) || 0;
+    if (cnt > peakDailyCount) peakDailyCount = cnt;
+
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    dailySeries.push({
+      dateKey: key,
+      label: offset === 0 ? '今天' : `${mm}/${dd}`,
+      count: cnt,
+      isToday: offset === 0,
+    });
+  }
+
+  return {
+    todayCount,
+    streakDays,
+    totalCount,
+    peakDailyCount,
+    dailySeries,
+  };
+}
+

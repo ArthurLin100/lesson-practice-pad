@@ -5,9 +5,11 @@ import type {
   CurriculumUnit,
   Difficulty,
   MathStyle,
+  PracticeLogEntry,
   SubjectId,
 } from '../types/quiz';
 import type { ZeroTokenStats } from '../generators/quizAssembler';
+import { PracticeStatsStrip } from './PracticeStatsStrip';
 
 interface SetupPanelProps {
   manifest: CurriculumManifest;
@@ -24,6 +26,7 @@ interface SetupPanelProps {
   mathStyle: MathStyle;
   customNote: string;
   zeroTokenStats: ZeroTokenStats | null;
+  practiceLogs: PracticeLogEntry[];
   generatingAi: boolean;
   onSelectGrade: (g: number) => void;
   onSelectSemester: (s: 1 | 2) => void;
@@ -54,6 +57,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
   mathStyle,
   customNote,
   zeroTokenStats,
+  practiceLogs,
   generatingAi,
   onSelectGrade,
   onSelectSemester,
@@ -74,7 +78,13 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
   const prefixLabel = curriculum?.unitPrefix || '單元';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      {/* 精巧版「數字＋近 14 天趨勢折線圖」合一區塊 */}
+      <PracticeStatsStrip
+        logs={practiceLogs}
+        availableGrades={manifest.grades.filter((g) => g.available)}
+      />
+
       {/* STEP 1：年級、學期、科目 */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
         <div className="mb-1.5 text-xs font-bold tracking-wider text-blue-600 uppercase">

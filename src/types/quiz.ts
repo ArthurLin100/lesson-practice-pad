@@ -123,3 +123,10 @@ export interface GeminiSettings {
   apiKey: string;
   model: GeminiModelId;
 }
+
+export interface PracticeLogEntry {
+  date: string; // 本地日期 YYYY-MM-DD
+  grade: number;
+  count: number;
+}
+

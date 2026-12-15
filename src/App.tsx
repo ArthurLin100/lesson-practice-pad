@@ -5,6 +5,7 @@ import type {
   Difficulty,
   GeminiSettings,
   MathStyle,
+  PracticeLogEntry,
   QuizQuestion,
   SubjectId,
   WrongQuestionRecord,
@@ -18,9 +19,11 @@ import {
   clearWrongBook,
   consumeApiKeyFromUrlHash,
   loadGeminiSettings,
+  loadPracticeLogs,
   loadUiPrefs,
   loadWrongBook,
   markQuestionsSeen,
+  recordPracticeQuestions,
   recordWrongAnswers,
   removeWrongRecord,
   saveGeminiSettings,
@@ -66,6 +69,7 @@ export const App: React.FC = () => {
   const [generatingAi, setGeneratingAi] = useState<boolean>(false);
 
   const [wrongRecords, setWrongRecords] = useState<WrongQuestionRecord[]>(() => loadWrongBook());
+  const [practiceLogs, setPracticeLogs] = useState<PracticeLogEntry[]>(() => loadPracticeLogs());
   const [geminiSettings, setGeminiSettings] = useState<GeminiSettings>(() => loadGeminiSettings());
   const [settingsModalOpen, setSettingsModalOpen] = useState<boolean>(false);
 
@@ -259,8 +263,10 @@ export const App: React.FC = () => {
   };
 
   const handleSubmitQuiz = () => {
+    if (graded) return;
     setGraded(true);
     markQuestionsSeen(quizQuestions.map((q) => q.id));
+    setPracticeLogs(recordPracticeQuestions(quizQuestions));
 
     const wrongs = quizQuestions
       .filter((q) => !isAnswerCorrect(q, userAnswers[q.id]))
@@ -443,6 +449,7 @@ export const App: React.FC = () => {
                 mathStyle={mathStyle}
                 customNote={customNote}
                 zeroTokenStats={zeroTokenStats}
+                practiceLogs={practiceLogs}
                 generatingAi={generatingAi}
                 onSelectGrade={handleSelectGrade}
                 onSelectSemester={setSemester}
