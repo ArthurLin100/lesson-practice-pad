@@ -103,7 +103,7 @@ export async function generateQuizWithGemini(params: GenerateAiQuizParams): Prom
     ? '\n- 【社會科防超綱鐵律】108 新課綱社會課本已大幅刪減舊課綱瑣碎背誦名詞。請「100% 嚴格限定」只能針對上方【出題範圍】小節與重點中「明確列出的人物、地名、建築、事件與概念」命題，絕對禁止自行延伸未列出的歷史人物、次要條約、宗族神明祖籍配對或國中史地名詞！'
     : '';
 
-  const prompt = `你是台灣國小${curriculum.publisher}版（${curriculum.academicYear}學年度）資深命題老師。
+  const prompt = `你是台灣國小（${curriculum.academicYear}學年度）資深命題老師。
 請為「國小${curriculum.grade}年級第${curriculum.semester}學期・${curriculum.subjectLabel}」設計 ${questionCount} 道不重複的原創練習題。
 
 【出題範圍】

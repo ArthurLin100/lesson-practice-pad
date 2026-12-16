@@ -246,7 +246,7 @@ export const App: React.FC = () => {
             ? ' · 應用題'
             : ''
         : '';
-    return `📘 ${curriculum.grade}年級${curriculum.semester === 1 ? '上' : '下'} · ${curriculum.publisher}${curriculum.subjectLabel} · ${rangeStr}${styleStr}（${modeTag}）`;
+    return `📘 ${curriculum.grade}年級${curriculum.semester === 1 ? '上' : '下'} · ${curriculum.subjectLabel} · ${rangeStr}${styleStr}（${modeTag}）`;
   };
 
   const launchQuiz = (questions: QuizQuestion[], label: string) => {
@@ -290,7 +290,7 @@ export const App: React.FC = () => {
         : `第 ${firstU}～${lastU} ${curriculum.unitPrefix}`;
     launchQuiz(
       qs,
-      `🔥 暖身 5 題 · ${curriculum.grade}年級${curriculum.semester === 1 ? '上' : '下'} · ${curriculum.publisher}${curriculum.subjectLabel} · ${rangeStr}`
+      `🔥 暖身 5 題 · ${curriculum.grade}年級${curriculum.semester === 1 ? '上' : '下'} · ${curriculum.subjectLabel} · ${rangeStr}`
     );
   };
 
@@ -460,7 +460,7 @@ export const App: React.FC = () => {
                 Lesson Practice Pad
               </div>
               <div className="text-[11px] font-medium text-slate-500">
-                115 學年度 · 南一版國小課後練習
+                115 學年度 · 國小課後練習
               </div>
             </div>
           </div>

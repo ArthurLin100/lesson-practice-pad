@@ -67,7 +67,7 @@ describe('Curriculum JSONs & Zero-Token Generators', () => {
     ];
     for (const file of mathFiles) {
       const doc = JSON.parse(
-        fs.readFileSync(path.join(PUBLIC_CURRICULA, '115/nani', file), 'utf-8')
+        fs.readFileSync(path.join(PUBLIC_CURRICULA, '115', file), 'utf-8')
       ) as CurriculumDocument;
 
       const calcQs = generateParametricMathQuestions(doc, doc.units, 40, 'calc_only');
@@ -149,7 +149,7 @@ describe('Curriculum JSONs & Zero-Token Generators', () => {
 
     for (const file of ['g1-s1-math.json', 'g5-s1-math.json', 'g5-s2-math.json']) {
       const doc = JSON.parse(
-        fs.readFileSync(path.join(PUBLIC_CURRICULA, '115/nani', file), 'utf-8')
+        fs.readFileSync(path.join(PUBLIC_CURRICULA, '115', file), 'utf-8')
       ) as CurriculumDocument;
 
       const rawMath = generateParametricMathQuestions(doc, [doc.units[0]], 15, 'calc_only');

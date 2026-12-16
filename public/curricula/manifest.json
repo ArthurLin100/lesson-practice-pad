@@ -1,6 +1,5 @@
 {
   "academicYear": "115",
-  "publisher": "南一",
   "updatedAt": "2026-12-15",
   "grades": [
     {
@@ -14,8 +13,8 @@
           "label": "數學",
           "icon": "🔢",
           "semesters": {
-            "1": "115/nani/g1-s1-math.json",
-            "2": "115/nani/g1-s2-math.json"
+            "1": "115/g1-s1-math.json",
+            "2": "115/g1-s2-math.json"
           }
         },
         {
@@ -23,8 +22,8 @@
           "label": "生活",
           "icon": "🌱",
           "semesters": {
-            "1": "115/nani/g1-s1-life.json",
-            "2": "115/nani/g1-s2-life.json"
+            "1": "115/g1-s1-life.json",
+            "2": "115/g1-s2-life.json"
           }
         }
       ]
@@ -40,8 +39,8 @@
           "label": "數學",
           "icon": "🔢",
           "semesters": {
-            "1": "115/nani/g2-s1-math.json",
-            "2": "115/nani/g2-s2-math.json"
+            "1": "115/g2-s1-math.json",
+            "2": "115/g2-s2-math.json"
           }
         },
         {
@@ -49,8 +48,8 @@
           "label": "生活",
           "icon": "🌱",
           "semesters": {
-            "1": "115/nani/g2-s1-life.json",
-            "2": "115/nani/g2-s2-life.json"
+            "1": "115/g2-s1-life.json",
+            "2": "115/g2-s2-life.json"
           }
         }
       ]
@@ -61,9 +60,24 @@
       "available": false,
       "defaultZhuyin": false,
       "subjects": [
-        { "id": "math", "label": "數學", "icon": "🔢", "semesters": {} },
-        { "id": "sci", "label": "自然科學", "icon": "🔬", "semesters": {} },
-        { "id": "soc", "label": "社會", "icon": "🌏", "semesters": {} }
+        {
+          "id": "math",
+          "label": "數學",
+          "icon": "🔢",
+          "semesters": {}
+        },
+        {
+          "id": "sci",
+          "label": "自然科學",
+          "icon": "🔬",
+          "semesters": {}
+        },
+        {
+          "id": "soc",
+          "label": "社會",
+          "icon": "🌏",
+          "semesters": {}
+        }
       ]
     },
     {
@@ -72,9 +86,24 @@
       "available": false,
       "defaultZhuyin": false,
       "subjects": [
-        { "id": "math", "label": "數學", "icon": "🔢", "semesters": {} },
-        { "id": "sci", "label": "自然科學", "icon": "🔬", "semesters": {} },
-        { "id": "soc", "label": "社會", "icon": "🌏", "semesters": {} }
+        {
+          "id": "math",
+          "label": "數學",
+          "icon": "🔢",
+          "semesters": {}
+        },
+        {
+          "id": "sci",
+          "label": "自然科學",
+          "icon": "🔬",
+          "semesters": {}
+        },
+        {
+          "id": "soc",
+          "label": "社會",
+          "icon": "🌏",
+          "semesters": {}
+        }
       ]
     },
     {
@@ -88,8 +117,8 @@
           "label": "數學",
           "icon": "🔢",
           "semesters": {
-            "1": "115/nani/g5-s1-math.json",
-            "2": "115/nani/g5-s2-math.json"
+            "1": "115/g5-s1-math.json",
+            "2": "115/g5-s2-math.json"
           }
         },
         {
@@ -97,8 +126,8 @@
           "label": "自然科學",
           "icon": "🔬",
           "semesters": {
-            "1": "115/nani/g5-s1-sci.json",
-            "2": "115/nani/g5-s2-sci.json"
+            "1": "115/g5-s1-sci.json",
+            "2": "115/g5-s2-sci.json"
           }
         },
         {
@@ -106,8 +135,8 @@
           "label": "社會",
           "icon": "🌏",
           "semesters": {
-            "1": "115/nani/g5-s1-soc.json",
-            "2": "115/nani/g5-s2-soc.json"
+            "1": "115/g5-s1-soc.json",
+            "2": "115/g5-s2-soc.json"
           }
         }
       ]
@@ -123,8 +152,8 @@
           "label": "數學",
           "icon": "🔢",
           "semesters": {
-            "1": "115/nani/g6-s1-math.json",
-            "2": "115/nani/g6-s2-math.json"
+            "1": "115/g6-s1-math.json",
+            "2": "115/g6-s2-math.json"
           }
         },
         {
@@ -132,8 +161,8 @@
           "label": "自然科學",
           "icon": "🔬",
           "semesters": {
-            "1": "115/nani/g6-s1-sci.json",
-            "2": "115/nani/g6-s2-sci.json"
+            "1": "115/g6-s1-sci.json",
+            "2": "115/g6-s2-sci.json"
           }
         },
         {
@@ -141,8 +170,8 @@
           "label": "社會",
           "icon": "🌏",
           "semesters": {
-            "1": "115/nani/g6-s1-soc.json",
-            "2": "115/nani/g6-s2-soc.json"
+            "1": "115/g6-s1-soc.json",
+            "2": "115/g6-s2-soc.json"
           }
         }
       ]

@@ -28,7 +28,6 @@ export interface ManifestGrade {
 
 export interface CurriculumManifest {
   academicYear: string;
-  publisher: string;
   updatedAt: string;
   grades: ManifestGrade[];
 }
@@ -77,7 +76,6 @@ export interface CurriculumUnit {
 
 export interface CurriculumDocument {
   academicYear: string;
-  publisher: string;
   grade: number;
   semester: 1 | 2;
   subject: SubjectId;
